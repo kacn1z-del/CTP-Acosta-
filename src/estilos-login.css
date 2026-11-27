@@ -1,0 +1,291 @@
+/* Login CTP Acosta. Todo va con prefijo lg- para no chocar con estilos.css */
+
+.lg-wrapper {
+  --brand-blue: #0055a5;
+  --brand-orange: #ff6b00;
+  --text-700: #1f2937;
+  --text-400: #6b7280;
+  --border: #d1d5db;
+  --bg: #f7f8fb;
+  --radius-lg: 24px;
+  --radius-md: 12px;
+  --shadow: 0 14px 34px rgba(16, 24, 40, 0.12);
+
+  position: relative;
+  min-height: 100vh;
+  font-family: "Museo Sans Rounded", system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu,
+    "Open Sans", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text-700);
+  background: var(--bg);
+}
+
+/* Fondo: escritorio y móvil */
+.lg-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("/img/Background desk.png") center top / cover no-repeat,
+    linear-gradient(var(--bg), var(--bg));
+}
+@media (max-width: 768px) {
+  .lg-bg {
+    background: url("/img/mobile.svg") center / contain no-repeat,
+      linear-gradient(var(--bg), var(--bg));
+  }
+  .lg-slider {
+    min-height: 420px;
+  }
+  .lg-slide-image {
+    min-height: 240px;
+  }
+}
+
+/* Contenedor general */
+.lg-auth {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rem;
+  padding: 2rem 1rem;
+}
+@media (max-width: 992px) {
+  .lg-auth {
+    flex-direction: column;
+    gap: 2rem;
+  }
+}
+
+/* Tarjeta de login */
+.lg-login-section {
+  flex: 1 1 360px;
+  max-width: 420px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.lg-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  width: 100%;
+  padding: 26px 22px 14px;
+  position: relative;
+}
+.lg-logo {
+  width: 160px;
+  display: block;
+  margin: 6px auto 10px;
+}
+.lg-title {
+  text-align: center;
+  color: var(--brand-orange);
+  font-weight: 400;
+  font-size: 1.65rem;
+  margin: 4px 0 8px;
+}
+.lg-sub {
+  text-align: center;
+  color: var(--text-400);
+  font-size: 0.95rem;
+  margin: 0 0 16px;
+}
+.lg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+  height: 48px;
+  background: var(--brand-blue);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.lg-btn:hover {
+  filter: brightness(0.97);
+}
+.lg-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.lg-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Footer dentro de la tarjeta */
+.lg-card-footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #eef2f7;
+  text-align: center;
+}
+.lg-social a {
+  color: #9aa7b2;
+  margin: 0 10px;
+  font-size: 1rem;
+  text-decoration: none;
+}
+.lg-social a:hover {
+  color: #6b7c87;
+}
+.lg-links {
+  margin-top: 8px;
+  font-size: 0.86rem;
+}
+.lg-links a {
+  color: #6b7c87;
+  text-decoration: none;
+  margin: 0 8px;
+}
+.lg-links a:hover {
+  text-decoration: underline;
+}
+.lg-year {
+  margin-top: 6px;
+  color: #9aa7b2;
+  font-size: 0.82rem;
+}
+
+/* Slider */
+.lg-slider-section {
+  flex: 1 1 560px;
+  max-width: 900px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-left: 2.8rem;
+}
+@media (max-width: 992px) {
+  .lg-slider-section {
+    margin-left: 0;
+  }
+}
+.lg-slider {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: transparent;
+  position: relative;
+}
+.lg-slide {
+  position: relative;
+  display: none;
+  height: 100%;
+  flex-direction: column;
+}
+.lg-slide.active {
+  display: flex;
+}
+.lg-slide-image {
+  flex: 3;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.lg-slide-caption {
+  flex: 2;
+  padding: 20px 22px;
+  color: #fff;
+}
+.lg-slide1 .lg-slide-caption {
+  background: #2ea36e;
+}
+.lg-slide2 .lg-slide-caption {
+  background: #0f4fa6;
+}
+.lg-slide3 .lg-slide-caption {
+  background: #f7b82d;
+  color: #12263f;
+}
+.lg-slide-caption h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.28rem;
+  font-weight: 900;
+}
+.lg-slide-caption p {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.lg-cta {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #fff;
+  background: #0065c2;
+  font-weight: 800;
+}
+.lg-slide2 .lg-cta {
+  background: #f49c2a;
+}
+.lg-slide3 .lg-cta {
+  background: #6f3cc4;
+  color: #fff;
+}
+
+/* Controles del slider */
+.lg-nav {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 5;
+}
+.lg-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.lg-dot.active {
+  background: rgba(0, 0, 0, 0.5);
+}
+.lg-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.95);
+  color: #333;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+@media (min-width: 992px) {
+  .lg-slider {
+    height: clamp(560px, 70vh, 760px);
+  }
+  .lg-slide {
+    height: 100%;
+  }
+  .lg-slide-image {
+    flex: 8;
+  }
+  .lg-slide-caption {
+    flex: 2;
+  }
+}
