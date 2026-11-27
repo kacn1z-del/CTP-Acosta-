@@ -6,6 +6,7 @@ import { activarPreregistro } from "./lib/admin";
 import type { Usuario } from "./types";
 import Inicio from "./pantallas/Inicio";
 import Administracion from "./pantallas/Administracion";
+import Login from "./pantallas/Login";
 import "./estilos.css";
 
 // Si la persona no tiene perfil pero fue preregistrada, se crea su perfil ahora.
@@ -65,16 +66,7 @@ export default function App() {
   }
 
   if (!usuarioAuth) {
-    return (
-      <div className="pagina centrado">
-        <h1>Campus CTP Acosta</h1>
-        <p className="vacio">Ingresa con tu correo institucional.</p>
-        <button className="boton" onClick={entrar} disabled={enviando}>
-          {enviando ? "Entrando..." : "Iniciar sesión"}
-        </button>
-        {error && <p className="error">{error}</p>}
-      </div>
-    );
+    return <Login onEntrar={entrar} enviando={enviando} error={error} />;
   }
 
   if (!perfil) {
