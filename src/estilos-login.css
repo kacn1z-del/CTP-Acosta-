@@ -289,3 +289,63 @@
     flex: 2;
   }
 }
+
+/* Campos de usuario y contraseña */
+.lg-group {
+  margin: 14px 0;
+  position: relative;
+}
+.lg-label {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--text-400);
+  margin-bottom: 6px;
+}
+.lg-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #f1f5ff;
+  overflow: hidden;
+}
+.lg-field-usuario {
+  border-color: var(--brand-orange);
+  background: #fff;
+}
+.lg-field input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0 44px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--text-700);
+}
+.lg-field .lft,
+.lg-field .rgt {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  font-size: 1rem;
+}
+.lg-field .lft {
+  left: 12px;
+  color: #2e4870;
+}
+.lg-field .rgt {
+  right: 12px;
+  color: var(--text-400);
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
