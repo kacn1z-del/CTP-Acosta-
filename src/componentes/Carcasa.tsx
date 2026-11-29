@@ -1,15 +1,18 @@
 import { useState, type ReactNode } from "react";
+import type { Usuario } from "../types";
 import Mascota from "./Mascota";
+import PerfilModal from "./PerfilModal";
 import "../estilos-inicio.css";
 
 export type ItemNav = {
   id: string;
   etiqueta: string;
   icono: string; // clases de FontAwesome, ej: "fa-solid fa-house"
+  contador?: number; // globito rojo, ej: mensajes sin leer
 };
 
 type Props = {
-  nombre: string;
+  perfil: Usuario;
   textoBanner: string;
   botonBanner?: { etiqueta: string; destino: string };
   pestanas: ItemNav[]; // la primera es el inicio: ahí se muestra el banner
@@ -21,8 +24,13 @@ type Props = {
   children: ReactNode;
 };
 
+function Globito({ n }: { n?: number }) {
+  if (!n) return null;
+  return <span className="ci-badge">{n > 99 ? "99+" : n}</span>;
+}
+
 export default function Carcasa({
-  nombre,
+  perfil,
   textoBanner,
   botonBanner,
   pestanas,
@@ -35,6 +43,7 @@ export default function Carcasa({
 }: Props) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [opcionesAbiertas, setOpcionesAbiertas] = useState(false);
+  const [perfilAbierto, setPerfilAbierto] = useState(false);
 
   function ir(id: string) {
     setMenuAbierto(false);
@@ -44,6 +53,7 @@ export default function Carcasa({
   }
 
   const mostrarBanner = pestanas.length > 0 && vista === pestanas[0].id;
+  const nombreBanner = perfil.nombre.trim().split(/\s+/).slice(0, 2).join(" ").toUpperCase();
 
   return (
     <div className="ci">
@@ -65,6 +75,14 @@ export default function Carcasa({
             </button>
             {opcionesAbiertas && (
               <div className="ci-menu-op">
+                <button
+                  onClick={() => {
+                    setOpcionesAbiertas(false);
+                    setPerfilAbierto(true);
+                  }}
+                >
+                  <i className="fa-regular fa-user" /> Mi perfil
+                </button>
                 <button onClick={onSalir}>
                   <i className="fa-solid fa-right-from-bracket" /> Cerrar sesión
                 </button>
@@ -77,8 +95,11 @@ export default function Carcasa({
 
         <div className="ci-cuerpo">
           {mostrarBanner && (
-            <section className="ci-banner">
-              <h2>Hola, {nombre.toUpperCase()}</h2>
+            <section className="ci-banner con-foto">
+              <button className="ci-banner-lapiz" aria-label="Mi perfil" onClick={() => setPerfilAbierto(true)}>
+                <i className="fa-solid fa-pencil" />
+              </button>
+              <h2>Hola, {nombreBanner}</h2>
               <p>{textoBanner}</p>
               {botonBanner && (
                 <button className="ci-btn" onClick={() => ir(botonBanner.destino)}>
@@ -96,6 +117,7 @@ export default function Carcasa({
                 onClick={() => ir(p.id)}
               >
                 <i className={p.icono} /> {p.etiqueta}
+                <Globito n={p.contador} />
               </button>
             ))}
           </nav>
@@ -105,7 +127,7 @@ export default function Carcasa({
         </div>
       </div>
 
-      <Mascota nombre={nombre} atajos={pestanas} onIr={ir} />
+      <Mascota nombre={perfil.nombre} atajos={pestanas} onIr={ir} />
 
       <div className="ci-nav">
         <div className="ci-nav-in">
@@ -117,6 +139,7 @@ export default function Carcasa({
               onClick={() => ir(i.id)}
             >
               <i className={i.icono} />
+              <Globito n={i.contador} />
             </button>
           ))}
           <button aria-label="Perfil" onClick={() => setMenuAbierto(true)}>
@@ -139,14 +162,25 @@ export default function Carcasa({
             {lateral.map((i) => (
               <button key={i.id} onClick={() => ir(i.id)}>
                 <i className={i.icono} /> {i.etiqueta}
+                {i.contador ? <span className="ci-badge en-linea">{i.contador}</span> : null}
               </button>
             ))}
+            <button
+              onClick={() => {
+                setMenuAbierto(false);
+                setPerfilAbierto(true);
+              }}
+            >
+              <i className="fa-regular fa-user" /> Mi perfil
+            </button>
             <button onClick={onSalir}>
               <i className="fa-solid fa-right-from-bracket" /> Cerrar sesión
             </button>
           </aside>
         </>
       )}
+
+      {perfilAbierto && <PerfilModal perfil={perfil} onCerrar={() => setPerfilAbierto(false)} />}
     </div>
   );
 }
