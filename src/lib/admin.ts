@@ -4,10 +4,27 @@ import { db } from "./firebase";
 import type { Nivel, Periodo, Rol } from "../types";
 import type { Preregistro } from "./datos";
 
-export async function guardarPreregistro(correo: string, nombre: string, rol: Rol, nivel?: Nivel) {
+type DatosPreregistro = {
+  nombre: string;
+  rol: Rol;
+  nivel?: Nivel;
+  grupo?: string;
+  encargadoCorreo?: string;
+};
+
+export async function guardarPreregistro(
+  correo: string,
+  nombre: string,
+  rol: Rol,
+  nivel?: Nivel,
+  grupo?: string,
+  encargadoCorreo?: string
+) {
   const id = correo.trim().toLowerCase();
-  const datos: { nombre: string; rol: Rol; nivel?: Nivel } = { nombre: nombre.trim(), rol };
+  const datos: DatosPreregistro = { nombre: nombre.trim(), rol };
   if (nivel !== undefined) datos.nivel = nivel;
+  if (grupo && grupo.trim()) datos.grupo = grupo.trim();
+  if (encargadoCorreo && encargadoCorreo.trim()) datos.encargadoCorreo = encargadoCorreo.trim().toLowerCase();
   await setDoc(doc(db, "preregistros", id), datos);
 }
 
@@ -39,11 +56,20 @@ export async function guardarNota(estudianteId: string, cursoId: string, periodo
 
 // Lo usa la app en el primer ingreso de una persona preregistrada.
 export async function activarPreregistro(user: User, pre: Preregistro) {
-  const datos: { nombre: string; correo: string; rol: Rol; nivel?: Nivel } = {
+  const datos: {
+    nombre: string;
+    correo: string;
+    rol: Rol;
+    nivel?: Nivel;
+    grupo?: string;
+    encargadoCorreo?: string;
+  } = {
     nombre: pre.nombre || user.displayName || "Usuario",
-    correo: user.email ?? "",
+    correo: (user.email ?? "").toLowerCase(),
     rol: pre.rol,
   };
   if (pre.nivel !== undefined) datos.nivel = pre.nivel;
+  if (pre.grupo) datos.grupo = pre.grupo;
+  if (pre.encargadoCorreo) datos.encargadoCorreo = pre.encargadoCorreo;
   await setDoc(doc(db, "usuarios", user.uid), datos);
 }
