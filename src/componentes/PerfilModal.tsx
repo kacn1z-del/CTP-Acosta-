@@ -1,0 +1,122 @@
+import { useState, type FormEvent } from "react";
+import type { Rol, Usuario } from "../types";
+import { cambiarClave } from "../lib/auth";
+
+const ETIQUETA_ROL: Record<Rol, string> = {
+  estudiante: "Estudiante",
+  profesor: "Docente",
+  administrativo: "Administrativo",
+  encargado: "Encargado",
+};
+
+type Props = {
+  perfil: Usuario;
+  onCerrar: () => void;
+};
+
+export default function PerfilModal({ perfil, onCerrar }: Props) {
+  const [actual, setActual] = useState("");
+  const [nueva, setNueva] = useState("");
+  const [repetir, setRepetir] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setMensaje(null);
+    setError(null);
+    if (nueva.length < 6) {
+      setError("La nueva contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
+    if (nueva !== repetir) {
+      setError("Las contraseñas nuevas no coinciden.");
+      return;
+    }
+    setEnviando(true);
+    try {
+      await cambiarClave(actual, nueva);
+      setActual("");
+      setNueva("");
+      setRepetir("");
+      setMensaje("Contraseña actualizada.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo cambiar la contraseña.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <>
+      <div className="ci-velo" onClick={onCerrar} />
+      <div className="ci-modal" role="dialog" aria-label="Mi perfil">
+        <button className="ci-masc-cerrar" aria-label="Cerrar" onClick={onCerrar}>
+          <i className="fa-solid fa-xmark" />
+        </button>
+        <h2 className="ci-h2">Mi perfil</h2>
+        <div className="ci-datos" style={{ marginTop: 0 }}>
+          <div>
+            <small>Nombre</small>
+            <b>{perfil.nombre}</b>
+          </div>
+          <div>
+            <small>Correo</small>
+            <b>{perfil.correo}</b>
+          </div>
+          <div>
+            <small>Rol</small>
+            <b>{ETIQUETA_ROL[perfil.rol]}</b>
+          </div>
+          {perfil.nivel && (
+            <div>
+              <small>Nivel</small>
+              <b>
+                {perfil.nivel}°{perfil.grupo ? ` · Grupo ${perfil.grupo}` : ""}
+              </b>
+            </div>
+          )}
+        </div>
+
+        <h3 className="ci-h2" style={{ marginTop: 20, fontSize: "1.05rem" }}>
+          Cambiar contraseña
+        </h3>
+        <form className="ci-form" onSubmit={enviar}>
+          <input
+            className="ci-input"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Contraseña actual"
+            value={actual}
+            onChange={(e) => setActual(e.target.value)}
+            required
+          />
+          <input
+            className="ci-input"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Nueva contraseña"
+            value={nueva}
+            onChange={(e) => setNueva(e.target.value)}
+            required
+          />
+          <input
+            className="ci-input"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Repite la nueva contraseña"
+            value={repetir}
+            onChange={(e) => setRepetir(e.target.value)}
+            required
+          />
+          {mensaje && <p className="ci-ok">{mensaje}</p>}
+          {error && <p className="ci-error">{error}</p>}
+          <button className="ci-btn bloque" type="submit" disabled={enviando}>
+            {enviando ? "Guardando..." : "Guardar contraseña"}
+          </button>
+        </form>
+      </div>
+    </>
+  );
+}
