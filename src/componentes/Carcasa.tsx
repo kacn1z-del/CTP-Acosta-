@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import Mascota from "./Mascota";
 import "../estilos-inicio.css";
 
 export type ItemNav = {
@@ -103,6 +104,8 @@ export default function Carcasa({
           {children}
         </div>
       </div>
+
+      <Mascota nombre={nombre} atajos={pestanas} onIr={ir} />
 
       <div className="ci-nav">
         <div className="ci-nav-in">
