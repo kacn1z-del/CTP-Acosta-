@@ -1,0 +1,149 @@
+import { useState, type ReactNode } from "react";
+import "../estilos-inicio.css";
+
+export type ItemNav = {
+  id: string;
+  etiqueta: string;
+  icono: string; // clases de FontAwesome, ej: "fa-solid fa-house"
+};
+
+type Props = {
+  nombre: string;
+  textoBanner: string;
+  botonBanner?: { etiqueta: string; destino: string };
+  pestanas: ItemNav[]; // la primera es el inicio: ahí se muestra el banner
+  inferior: ItemNav[]; // hasta 4; el botón de perfil se agrega solo
+  lateral: ItemNav[];
+  vista: string;
+  onIr: (id: string) => void;
+  onSalir: () => void;
+  children: ReactNode;
+};
+
+export default function Carcasa({
+  nombre,
+  textoBanner,
+  botonBanner,
+  pestanas,
+  inferior,
+  lateral,
+  vista,
+  onIr,
+  onSalir,
+  children,
+}: Props) {
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [opcionesAbiertas, setOpcionesAbiertas] = useState(false);
+
+  function ir(id: string) {
+    setMenuAbierto(false);
+    setOpcionesAbiertas(false);
+    onIr(id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  const mostrarBanner = pestanas.length > 0 && vista === pestanas[0].id;
+
+  return (
+    <div className="ci">
+      <div className="ci-col">
+        <header className="ci-top">
+          <div className="ci-barra">
+            <button className="ci-icon-btn" aria-label="Menú" onClick={() => setMenuAbierto(true)}>
+              <i className="fa-solid fa-bars" />
+            </button>
+            <div className="ci-marca">
+              <b>CTP</b> Acosta
+            </div>
+            <button
+              className="ci-icon-btn"
+              aria-label="Opciones"
+              onClick={() => setOpcionesAbiertas((v) => !v)}
+            >
+              <i className="fa-solid fa-ellipsis-vertical" />
+            </button>
+            {opcionesAbiertas && (
+              <div className="ci-menu-op">
+                <button onClick={onSalir}>
+                  <i className="fa-solid fa-right-from-bracket" /> Cerrar sesión
+                </button>
+              </div>
+            )}
+          </div>
+          <img className="ci-escudo" src="/img/Layer_2.png" alt="Escudo CTP Acosta" />
+          <h1 className="ci-colegio">Colegio Técnico Profesional de Acosta</h1>
+        </header>
+
+        <div className="ci-cuerpo">
+          {mostrarBanner && (
+            <section className="ci-banner">
+              <h2>Hola, {nombre.toUpperCase()}</h2>
+              <p>{textoBanner}</p>
+              {botonBanner && (
+                <button className="ci-btn" onClick={() => ir(botonBanner.destino)}>
+                  {botonBanner.etiqueta} <i className="fa-solid fa-arrow-right" />
+                </button>
+              )}
+            </section>
+          )}
+
+          <nav className="ci-tabs" aria-label="Secciones">
+            {pestanas.map((p) => (
+              <button
+                key={p.id}
+                className={`ci-tab${vista === p.id ? " activa" : ""}`}
+                onClick={() => ir(p.id)}
+              >
+                <i className={p.icono} /> {p.etiqueta}
+              </button>
+            ))}
+          </nav>
+          <hr className="ci-sep" />
+
+          {children}
+        </div>
+      </div>
+
+      <div className="ci-nav">
+        <div className="ci-nav-in">
+          {inferior.map((i) => (
+            <button
+              key={i.id}
+              className={vista === i.id ? "activa" : ""}
+              aria-label={i.etiqueta}
+              onClick={() => ir(i.id)}
+            >
+              <i className={i.icono} />
+            </button>
+          ))}
+          <button aria-label="Perfil" onClick={() => setMenuAbierto(true)}>
+            <i className="fa-regular fa-user" />
+          </button>
+        </div>
+      </div>
+
+      {menuAbierto && (
+        <>
+          <div className="ci-velo" onClick={() => setMenuAbierto(false)} />
+          <aside className="ci-drawer">
+            <div className="marca">
+              <b>CTP</b> Acosta
+            </div>
+            <div className="caja">
+              <img src="/img/Layer_2.png" alt="Escudo CTP Acosta" />
+            </div>
+            <hr />
+            {lateral.map((i) => (
+              <button key={i.id} onClick={() => ir(i.id)}>
+                <i className={i.icono} /> {i.etiqueta}
+              </button>
+            ))}
+            <button onClick={onSalir}>
+              <i className="fa-solid fa-right-from-bracket" /> Cerrar sesión
+            </button>
+          </aside>
+        </>
+      )}
+    </div>
+  );
+}
