@@ -1337,3 +1337,31 @@ textarea.ci-input {
 .ci-est.activa.ausente { background: #e5484d; border-color: #e5484d; color: #fff; }
 .ci-est.activa.tardia { background: #d98a00; border-color: #d98a00; color: #fff; }
 .ci-est.activa.justificada { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+/* ===== Título animado (ola de letras) ===== */
+.ci-palabra {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ci-letra {
+  display: inline-block;
+  animation: ci-ola 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes ci-ola {
+  0%,
+  45%,
+  100% {
+    transform: translateY(0);
+    color: #2a3f5f;
+  }
+  22% {
+    transform: translateY(-6px);
+    color: var(--azul);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ci-letra {
+    animation: none;
+  }
+}
