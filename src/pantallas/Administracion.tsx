@@ -1,25 +1,31 @@
 import { useEffect, useState, type FormEvent } from "react";
-import type { Curso, Nivel, Periodo, Rol, Usuario } from "../types";
+import type { Curso, Dia, Leccion, Nivel, Periodo, Rol, Usuario } from "../types";
 import { obtenerCursos, obtenerPreregistros, obtenerUsuarios, type Preregistro } from "../lib/datos";
 import { crearCurso, eliminarPreregistro, guardarNota, guardarPreregistro } from "../lib/admin";
 import { notaValida } from "../lib/mep";
 import Carcasa, { type ItemNav } from "../componentes/Carcasa";
+import { agregarLeccion, obtenerHorario, quitarLeccion } from "../lib/campus";
 import FormAviso from "../componentes/FormAviso";
+import Mensajes from "../componentes/Mensajes";
+import HorarioVista, { DIAS, ordenarLecciones } from "../componentes/HorarioVista";
 
-type Seccion = "personas" | "cursos" | "notas" | "avisos";
+type Seccion = "personas" | "cursos" | "notas" | "horarios" | "avisos" | "mensajes";
 
 const PERSONAS: ItemNav = { id: "personas", etiqueta: "Personas", icono: "fa-solid fa-users" };
 const CURSOS: ItemNav = { id: "cursos", etiqueta: "Cursos", icono: "fa-solid fa-book-open" };
 const NOTAS: ItemNav = { id: "notas", etiqueta: "Notas", icono: "fa-solid fa-chart-simple" };
+const HORARIOS: ItemNav = { id: "horarios", etiqueta: "Horarios", icono: "fa-regular fa-clock" };
+const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
 
-const MENU = [PERSONAS, CURSOS, NOTAS, AVISOS];
+const MENU = [PERSONAS, CURSOS, NOTAS, HORARIOS, AVISOS, MENSAJES];
 
 const NIVELES: Nivel[] = [7, 8, 9, 10, 11, 12];
 const PERIODOS: Periodo[] = [1, 2, 3];
-const ROLES: Rol[] = ["estudiante", "profesor", "administrativo"];
+const ROLES: Rol[] = ["estudiante", "encargado", "profesor", "administrativo"];
 const ETIQUETA_ROL: Record<Rol, string> = {
   estudiante: "Estudiante",
+  encargado: "Encargado",
   profesor: "Profesor",
   administrativo: "Administrativo",
 };
@@ -43,6 +49,17 @@ export default function Administracion({ perfil, onSalir }: Props) {
   const [nombre, setNombre] = useState("");
   const [rol, setRol] = useState<Rol>("estudiante");
   const [nivelPersona, setNivelPersona] = useState<Nivel>(11);
+  const [grupoPersona, setGrupoPersona] = useState("");
+  const [encargadoCorreo, setEncargadoCorreo] = useState("");
+
+  // Horarios
+  const [grupoHor, setGrupoHor] = useState("");
+  const [lecciones, setLecciones] = useState<Leccion[]>([]);
+  const [dia, setDia] = useState<Dia>("Lunes");
+  const [inicio, setInicio] = useState("07:00");
+  const [fin, setFin] = useState("07:40");
+  const [materia, setMateria] = useState("");
+  const [aula, setAula] = useState("");
 
   // Curso
   const [nombreCurso, setNombreCurso] = useState("");
@@ -113,12 +130,57 @@ export default function Administracion({ perfil, onSalir }: Props) {
     }
     ejecutar(
       async () => {
-        await guardarPreregistro(correo, nombre, rol, rol === "estudiante" ? nivelPersona : undefined);
+        await guardarPreregistro(
+          correo,
+          nombre,
+          rol,
+          rol === "estudiante" ? nivelPersona : undefined,
+          rol === "estudiante" ? grupoPersona.trim() || undefined : undefined,
+          rol === "estudiante" ? encargadoCorreo.trim().toLowerCase() || undefined : undefined
+        );
         setCorreo("");
         setNombre("");
+        setGrupoPersona("");
+        setEncargadoCorreo("");
       },
       "Persona registrada. Al entrar con su correo, su perfil se creará con el rol asignado."
     );
+  }
+
+  const grupos = Array.from(new Set(cursos.map((c) => c.grupo).filter(Boolean))).sort();
+
+  async function cargarHorario(g: string) {
+    setGrupoHor(g);
+    setLecciones([]);
+    if (!g.trim()) return;
+    try {
+      setLecciones(await obtenerHorario(g));
+    } catch (e) {
+      console.error(e);
+      setError("No se pudo cargar el horario.");
+    }
+  }
+
+  function agregarLeccionForm(e: FormEvent) {
+    e.preventDefault();
+    if (!grupoHor.trim() || !materia.trim()) {
+      setError("Escribe el grupo y la materia.");
+      return;
+    }
+    const nueva: Leccion = { dia, inicio, fin, materia: materia.trim(), ...(aula.trim() ? { aula: aula.trim() } : {}) };
+    ejecutar(async () => {
+      await agregarLeccion(grupoHor, nueva);
+      setMateria("");
+      setAula("");
+      setLecciones(await obtenerHorario(grupoHor));
+    }, "Lección agregada.");
+  }
+
+  function quitarLeccionForm(l: Leccion) {
+    ejecutar(async () => {
+      await quitarLeccion(grupoHor, l);
+      setLecciones(await obtenerHorario(grupoHor));
+    }, "Lección eliminada.");
   }
 
   function eliminarPendiente(correoPendiente: string) {
@@ -166,7 +228,7 @@ export default function Administracion({ perfil, onSalir }: Props) {
 
   return (
     <Carcasa
-      nombre={perfil.nombre}
+      perfil={perfil}
       textoBanner="Panel de administración de Campus CTP Acosta. Registra personas, crea cursos, ingresa notas y publica avisos."
       pestanas={MENU}
       inferior={MENU}
@@ -223,6 +285,28 @@ export default function Administracion({ perfil, onSalir }: Props) {
                   </select>
                 </label>
               )}
+              {rol === "estudiante" && (
+                <>
+                  <label className="ci-campo">
+                    <span>Grupo (ej. 11-2)</span>
+                    <input
+                      className="ci-input"
+                      list="lista-grupos"
+                      value={grupoPersona}
+                      onChange={(e) => setGrupoPersona(e.target.value)}
+                    />
+                  </label>
+                  <label className="ci-campo">
+                    <span>Correo del encargado (opcional)</span>
+                    <input
+                      className="ci-input"
+                      type="email"
+                      value={encargadoCorreo}
+                      onChange={(e) => setEncargadoCorreo(e.target.value)}
+                    />
+                  </label>
+                </>
+              )}
               <button className="ci-btn bloque" type="submit" disabled={enviando}>
                 Guardar
               </button>
@@ -238,6 +322,7 @@ export default function Administracion({ perfil, onSalir }: Props) {
                 <small>
                   {p.correo} · {ETIQUETA_ROL[p.rol]}
                   {p.nivel ? ` · ${p.nivel}°` : ""}
+                  {p.grupo ? ` · ${p.grupo}` : ""}
                 </small>
                 <button
                   className="ci-btn-sec"
@@ -399,7 +484,86 @@ export default function Administracion({ perfil, onSalir }: Props) {
         </section>
       )}
 
+      {seccion === "horarios" && (
+        <>
+          <section className="ci-card">
+            <h2 className="ci-h2">Horario por grupo</h2>
+            <form className="ci-form" onSubmit={agregarLeccionForm}>
+              <label className="ci-campo">
+                <span>Grupo</span>
+                <input
+                  className="ci-input"
+                  list="lista-grupos"
+                  value={grupoHor}
+                  onChange={(e) => cargarHorario(e.target.value)}
+                  placeholder="11-2"
+                />
+              </label>
+              <label className="ci-campo">
+                <span>Día</span>
+                <select className="ci-input" value={dia} onChange={(e) => setDia(e.target.value as Dia)}>
+                  {DIAS.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="ci-campo">
+                <span>Inicio</span>
+                <input className="ci-input" type="time" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+              </label>
+              <label className="ci-campo">
+                <span>Fin</span>
+                <input className="ci-input" type="time" value={fin} onChange={(e) => setFin(e.target.value)} />
+              </label>
+              <label className="ci-campo">
+                <span>Materia</span>
+                <input className="ci-input" value={materia} onChange={(e) => setMateria(e.target.value)} />
+              </label>
+              <label className="ci-campo">
+                <span>Aula (opcional)</span>
+                <input className="ci-input" value={aula} onChange={(e) => setAula(e.target.value)} />
+              </label>
+              <button className="ci-btn bloque" type="submit" disabled={enviando}>
+                Agregar lección
+              </button>
+            </form>
+          </section>
+          {lecciones.length > 0 && (
+            <>
+              <div className="ci-h-fila">
+                <h3>Horario del grupo {grupoHor}</h3>
+              </div>
+              <HorarioVista lecciones={lecciones} />
+              <section className="ci-card">
+                <h2 className="ci-h2">Quitar lecciones</h2>
+                {ordenarLecciones(lecciones).map((l, i) => (
+                  <div className="ci-item" key={i}>
+                    <strong>
+                      {l.dia} {l.inicio}–{l.fin}
+                    </strong>
+                    <small>{l.materia}</small>
+                    <button className="ci-btn-sec" onClick={() => quitarLeccionForm(l)} disabled={enviando}>
+                      Eliminar
+                    </button>
+                  </div>
+                ))}
+              </section>
+            </>
+          )}
+        </>
+      )}
+
       {seccion === "avisos" && <FormAviso autor={perfil.nombre} />}
+
+      {seccion === "mensajes" && <Mensajes perfil={perfil} onNoLeidos={() => {}} />}
+
+      <datalist id="lista-grupos">
+        {grupos.map((g) => (
+          <option key={g} value={g} />
+        ))}
+      </datalist>
     </Carcasa>
   );
 }
