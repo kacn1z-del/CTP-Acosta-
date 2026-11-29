@@ -3,15 +3,18 @@ import type { Curso, Nivel, Periodo, Rol, Usuario } from "../types";
 import { obtenerCursos, obtenerPreregistros, obtenerUsuarios, type Preregistro } from "../lib/datos";
 import { crearCurso, eliminarPreregistro, guardarNota, guardarPreregistro } from "../lib/admin";
 import { notaValida } from "../lib/mep";
-import "../estilos-admin.css";
+import Carcasa, { type ItemNav } from "../componentes/Carcasa";
+import FormAviso from "../componentes/FormAviso";
 
-type Seccion = "personas" | "cursos" | "notas";
+type Seccion = "personas" | "cursos" | "notas" | "avisos";
 
-const SECCIONES: { id: Seccion; etiqueta: string }[] = [
-  { id: "personas", etiqueta: "Personas" },
-  { id: "cursos", etiqueta: "Cursos" },
-  { id: "notas", etiqueta: "Notas" },
-];
+const PERSONAS: ItemNav = { id: "personas", etiqueta: "Personas", icono: "fa-solid fa-users" };
+const CURSOS: ItemNav = { id: "cursos", etiqueta: "Cursos", icono: "fa-solid fa-book-open" };
+const NOTAS: ItemNav = { id: "notas", etiqueta: "Notas", icono: "fa-solid fa-chart-simple" };
+const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
+
+const MENU = [PERSONAS, CURSOS, NOTAS, AVISOS];
+
 const NIVELES: Nivel[] = [7, 8, 9, 10, 11, 12];
 const PERIODOS: Periodo[] = [1, 2, 3];
 const ROLES: Rol[] = ["estudiante", "profesor", "administrativo"];
@@ -22,10 +25,11 @@ const ETIQUETA_ROL: Record<Rol, string> = {
 };
 
 type Props = {
+  perfil: Usuario;
   onSalir: () => void;
 };
 
-export default function Administracion({ onSalir }: Props) {
+export default function Administracion({ perfil, onSalir }: Props) {
   const [seccion, setSeccion] = useState<Seccion>("personas");
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [preregistros, setPreregistros] = useState<Preregistro[]>([]);
@@ -91,8 +95,8 @@ export default function Administracion({ onSalir }: Props) {
     }
   }
 
-  function cambiarSeccion(s: Seccion) {
-    setSeccion(s);
+  function cambiarSeccion(id: string) {
+    setSeccion(id as Seccion);
     setMensaje(null);
     setError(null);
   }
@@ -142,7 +146,7 @@ export default function Administracion({ onSalir }: Props) {
 
   function guardarNotaForm(e: FormEvent) {
     e.preventDefault();
-    const numero = Number(valor);
+    const numero = Number(valor.replace(",", "."));
     if (!estudianteId || !cursoId) {
       setError("Elige estudiante y curso.");
       return;
@@ -161,54 +165,41 @@ export default function Administracion({ onSalir }: Props) {
   }
 
   return (
-    <div className="pagina">
-      <header className="encabezado">
-        <div>
-          <h1>Administración</h1>
-          <p>Campus CTP Acosta</p>
-        </div>
-        <button className="boton secundario" onClick={onSalir}>
-          Salir
-        </button>
-      </header>
-
-      <div className="admin-tabs">
-        {SECCIONES.map((s) => (
-          <button
-            key={s.id}
-            className={seccion === s.id ? "activo" : ""}
-            onClick={() => cambiarSeccion(s.id)}
-          >
-            {s.etiqueta}
-          </button>
-        ))}
-      </div>
-
-      {mensaje && <p className="exito">{mensaje}</p>}
-      {error && <p className="error">{error}</p>}
+    <Carcasa
+      nombre={perfil.nombre}
+      textoBanner="Panel de administración de Campus CTP Acosta. Registra personas, crea cursos, ingresa notas y publica avisos."
+      pestanas={MENU}
+      inferior={MENU}
+      lateral={MENU}
+      vista={seccion}
+      onIr={cambiarSeccion}
+      onSalir={onSalir}
+    >
+      {mensaje && <p className="ci-ok">{mensaje}</p>}
+      {error && <p className="ci-error">{error}</p>}
 
       {seccion === "personas" && (
         <>
-          <section className="tarjeta">
-            <h2 className="titulo-bloque pequeno">Registrar persona</h2>
-            <form className="formulario" onSubmit={guardarPersona}>
-              <label className="campo">
+          <section className="ci-card">
+            <h2 className="ci-h2">Registrar persona</h2>
+            <form className="ci-form" onSubmit={guardarPersona}>
+              <label className="ci-campo">
                 <span>Correo</span>
                 <input
-                  className="input"
+                  className="ci-input"
                   type="email"
                   value={correo}
                   onChange={(e) => setCorreo(e.target.value)}
                   placeholder="nombre@mep.go.cr"
                 />
               </label>
-              <label className="campo">
+              <label className="ci-campo">
                 <span>Nombre completo</span>
-                <input className="input" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+                <input className="ci-input" value={nombre} onChange={(e) => setNombre(e.target.value)} />
               </label>
-              <label className="campo">
+              <label className="ci-campo">
                 <span>Rol</span>
-                <select className="select" value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
+                <select className="ci-input" value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
                   {ROLES.map((r) => (
                     <option key={r} value={r}>
                       {ETIQUETA_ROL[r]}
@@ -217,10 +208,10 @@ export default function Administracion({ onSalir }: Props) {
                 </select>
               </label>
               {rol === "estudiante" && (
-                <label className="campo">
+                <label className="ci-campo">
                   <span>Nivel</span>
                   <select
-                    className="select"
+                    className="ci-input"
                     value={nivelPersona}
                     onChange={(e) => setNivelPersona(Number(e.target.value) as Nivel)}
                   >
@@ -232,25 +223,24 @@ export default function Administracion({ onSalir }: Props) {
                   </select>
                 </label>
               )}
-              <button className="boton" type="submit" disabled={enviando}>
+              <button className="ci-btn bloque" type="submit" disabled={enviando}>
                 Guardar
               </button>
             </form>
           </section>
 
-          <section className="tarjeta">
-            <h2 className="titulo-bloque pequeno">Pendientes de primer ingreso</h2>
-            {pendientes.length === 0 && <p className="vacio">No hay pendientes.</p>}
+          <section className="ci-card">
+            <h2 className="ci-h2">Pendientes de primer ingreso</h2>
+            {pendientes.length === 0 && <p className="ci-vacio">No hay pendientes.</p>}
             {pendientes.map((p) => (
-              <div className="item-admin" key={p.correo}>
+              <div className="ci-item" key={p.correo}>
                 <strong>{p.nombre || p.correo}</strong>
                 <small>
                   {p.correo} · {ETIQUETA_ROL[p.rol]}
                   {p.nivel ? ` · ${p.nivel}°` : ""}
                 </small>
                 <button
-                  className="boton secundario"
-                  style={{ marginTop: 8 }}
+                  className="ci-btn-sec"
                   onClick={() => eliminarPendiente(p.correo)}
                   disabled={enviando}
                 >
@@ -260,10 +250,10 @@ export default function Administracion({ onSalir }: Props) {
             ))}
           </section>
 
-          <section className="tarjeta">
-            <h2 className="titulo-bloque pequeno">Personas registradas</h2>
+          <section className="ci-card">
+            <h2 className="ci-h2">Personas registradas</h2>
             {usuarios.map((u) => (
-              <div className="item-admin" key={u.uid}>
+              <div className="ci-item" key={u.uid}>
                 <strong>{u.nombre}</strong>
                 <small>
                   {u.correo} · {ETIQUETA_ROL[u.rol]}
@@ -277,21 +267,21 @@ export default function Administracion({ onSalir }: Props) {
 
       {seccion === "cursos" && (
         <>
-          <section className="tarjeta">
-            <h2 className="titulo-bloque pequeno">Crear curso</h2>
-            <form className="formulario" onSubmit={guardarCursoForm}>
-              <label className="campo">
+          <section className="ci-card">
+            <h2 className="ci-h2">Crear curso</h2>
+            <form className="ci-form" onSubmit={guardarCursoForm}>
+              <label className="ci-campo">
                 <span>Nombre del curso</span>
                 <input
-                  className="input"
+                  className="ci-input"
                   value={nombreCurso}
                   onChange={(e) => setNombreCurso(e.target.value)}
                 />
               </label>
-              <label className="campo">
+              <label className="ci-campo">
                 <span>Nivel</span>
                 <select
-                  className="select"
+                  className="ci-input"
                   value={nivelCurso}
                   onChange={(e) => setNivelCurso(Number(e.target.value) as Nivel)}
                 >
@@ -302,18 +292,18 @@ export default function Administracion({ onSalir }: Props) {
                   ))}
                 </select>
               </label>
-              <label className="campo">
+              <label className="ci-campo">
                 <span>Grupo</span>
                 <input
-                  className="input"
+                  className="ci-input"
                   value={grupo}
                   onChange={(e) => setGrupo(e.target.value)}
                   placeholder="11-2"
                 />
               </label>
-              <label className="campo">
+              <label className="ci-campo">
                 <span>Profesor</span>
-                <select className="select" value={profesorId} onChange={(e) => setProfesorId(e.target.value)}>
+                <select className="ci-input" value={profesorId} onChange={(e) => setProfesorId(e.target.value)}>
                   <option value="">Sin asignar</option>
                   {profesores.map((p) => (
                     <option key={p.uid} value={p.uid}>
@@ -322,7 +312,7 @@ export default function Administracion({ onSalir }: Props) {
                   ))}
                 </select>
               </label>
-              <label className="fila-check">
+              <label className="ci-check">
                 <input
                   type="checkbox"
                   checked={especialidad}
@@ -330,17 +320,17 @@ export default function Administracion({ onSalir }: Props) {
                 />
                 Especialidad técnica
               </label>
-              <button className="boton" type="submit" disabled={enviando}>
+              <button className="ci-btn bloque" type="submit" disabled={enviando}>
                 Crear curso
               </button>
             </form>
           </section>
 
-          <section className="tarjeta">
-            <h2 className="titulo-bloque pequeno">Cursos</h2>
-            {cursos.length === 0 && <p className="vacio">Aún no hay cursos.</p>}
+          <section className="ci-card">
+            <h2 className="ci-h2">Cursos</h2>
+            {cursos.length === 0 && <p className="ci-vacio">Aún no hay cursos.</p>}
             {cursos.map((c) => (
-              <div className="item-admin" key={c.id}>
+              <div className="ci-item" key={c.id}>
                 <strong>{c.nombre}</strong>
                 <small>
                   {c.nivel}° · Grupo {c.grupo}
@@ -353,12 +343,12 @@ export default function Administracion({ onSalir }: Props) {
       )}
 
       {seccion === "notas" && (
-        <section className="tarjeta">
-          <h2 className="titulo-bloque pequeno">Registrar nota</h2>
-          <form className="formulario" onSubmit={guardarNotaForm}>
-            <label className="campo">
+        <section className="ci-card">
+          <h2 className="ci-h2">Registrar nota</h2>
+          <form className="ci-form" onSubmit={guardarNotaForm}>
+            <label className="ci-campo">
               <span>Estudiante</span>
-              <select className="select" value={estudianteId} onChange={(e) => setEstudianteId(e.target.value)}>
+              <select className="ci-input" value={estudianteId} onChange={(e) => setEstudianteId(e.target.value)}>
                 <option value="">Elige un estudiante</option>
                 {estudiantes.map((u) => (
                   <option key={u.uid} value={u.uid}>
@@ -368,9 +358,9 @@ export default function Administracion({ onSalir }: Props) {
                 ))}
               </select>
             </label>
-            <label className="campo">
+            <label className="ci-campo">
               <span>Curso</span>
-              <select className="select" value={cursoId} onChange={(e) => setCursoId(e.target.value)}>
+              <select className="ci-input" value={cursoId} onChange={(e) => setCursoId(e.target.value)}>
                 <option value="">Elige un curso</option>
                 {cursos.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -379,10 +369,10 @@ export default function Administracion({ onSalir }: Props) {
                 ))}
               </select>
             </label>
-            <label className="campo">
+            <label className="ci-campo">
               <span>Periodo</span>
               <select
-                className="select"
+                className="ci-input"
                 value={periodo}
                 onChange={(e) => setPeriodo(Number(e.target.value) as Periodo)}
               >
@@ -393,21 +383,23 @@ export default function Administracion({ onSalir }: Props) {
                 ))}
               </select>
             </label>
-            <label className="campo">
+            <label className="ci-campo">
               <span>Nota (0 a 100)</span>
               <input
-                className="input"
+                className="ci-input"
                 inputMode="decimal"
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
               />
             </label>
-            <button className="boton" type="submit" disabled={enviando}>
+            <button className="ci-btn bloque" type="submit" disabled={enviando}>
               Guardar nota
             </button>
           </form>
         </section>
       )}
-    </div>
+
+      {seccion === "avisos" && <FormAviso autor={perfil.nombre} />}
+    </Carcasa>
   );
 }
