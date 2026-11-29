@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { cargarFavoritosNube, guardarFavoritosNube } from "../lib/favoritos";
 import type { ItemNav } from "./Carcasa";
 
 export type Categoria = "general" | "academico";
@@ -34,16 +35,30 @@ export default function Accesos({ uid, accesos, onIr }: Props) {
   const [busqueda, setBusqueda] = useState("");
   const [filtro, setFiltro] = useState<"todos" | Categoria>("todos");
 
+  // Los favoritos de la cuenta (en la nube) mandan sobre los del dispositivo.
+  useEffect(() => {
+    let cancelado = false;
+    cargarFavoritosNube(uid)
+      .then((ids) => {
+        if (cancelado || !ids) return;
+        setFavoritos(ids.filter((id) => accesos.some((a) => a.id === id)));
+      })
+      .catch((e) => console.error(e)); // sin permiso o sin conexión: se usan los del dispositivo
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid]);
+
   function alternar(id: string) {
-    setFavoritos((actual) => {
-      const nuevo = actual.includes(id) ? actual.filter((x) => x !== id) : [...actual, id];
-      try {
-        localStorage.setItem(`ctp:fav:${uid}`, JSON.stringify(nuevo));
-      } catch {
-        // si no se puede guardar, igual funciona durante esta sesión
-      }
-      return nuevo;
-    });
+    const nuevo = favoritos.includes(id) ? favoritos.filter((x) => x !== id) : [...favoritos, id];
+    setFavoritos(nuevo);
+    try {
+      localStorage.setItem(`ctp:fav:${uid}`, JSON.stringify(nuevo));
+    } catch {
+      // si no se puede guardar, igual funciona durante esta sesión
+    }
+    guardarFavoritosNube(uid, nuevo).catch((e) => console.error(e));
   }
 
   const listaFavoritos = accesos.filter((a) => favoritos.includes(a.id));
