@@ -1,0 +1,48 @@
+import type { Periodo } from "../types";
+import type { EstadoAcademico } from "../lib/mep";
+import type { FilaNota } from "../lib/campus";
+
+const PERIODOS: Periodo[] = [1, 2, 3];
+const ETIQUETA_PERIODO: Record<Periodo, string> = { 1: "I", 2: "II", 3: "III" };
+const ETIQUETA_ESTADO: Record<EstadoAcademico, string> = {
+  aprobado: "Aprobado",
+  reprobado: "Reprobado",
+  pendiente: "Pendiente",
+};
+
+type Props = {
+  filas: FilaNota[];
+  promedioGeneral: number | null;
+};
+
+export default function ListaNotas({ filas, promedioGeneral }: Props) {
+  return (
+    <>
+      <div className="ci-prom">
+        <small>Promedio general</small>
+        <strong>{promedioGeneral === null ? "—" : promedioGeneral.toFixed(1)}</strong>
+      </div>
+      {filas.length === 0 && <p className="ci-vacio">Aún no hay notas registradas.</p>}
+      {filas.map((fila) => (
+        <div className="ci-curso" key={fila.curso.id}>
+          <div>
+            <div className="nom">{fila.curso.nombre}</div>
+            <div className="per">
+              {PERIODOS.map((p, i) => (
+                <span key={p}>
+                  {ETIQUETA_PERIODO[p]}: {fila.valores[i] ?? "—"}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="der">
+            <strong>{fila.promedio === null ? "—" : fila.promedio.toFixed(1)}</strong>
+            <div>
+              <span className={`ci-est ${fila.estado}`}>{ETIQUETA_ESTADO[fila.estado]}</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
