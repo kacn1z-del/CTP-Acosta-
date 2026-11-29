@@ -11,11 +11,15 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { db, storage } from "./firebase";
 import { promedioPeriodos, estadoAcademico } from "./mep";
 import type {
+  Asistencia,
   Curso,
+  EstadoAsistencia,
   Evaluacion,
   Leccion,
   Mensaje,
@@ -179,12 +183,15 @@ export async function obtenerRecursos(): Promise<Recurso[]> {
     .sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
 }
 
+export const MAX_ARCHIVO_MB = 10;
+
 export async function crearRecurso(
   cursoId: string,
   titulo: string,
   url: string,
   descripcion: string,
-  autor: Usuario
+  autor: Usuario,
+  archivo?: File | null
 ) {
   const datos: Omit<Recurso, "id"> = {
     cursoId,
@@ -195,11 +202,65 @@ export async function crearRecurso(
     publicadoPorUid: autor.uid,
   };
   if (descripcion.trim()) datos.descripcion = descripcion.trim();
+
+  if (archivo) {
+    if (archivo.size > MAX_ARCHIVO_MB * 1024 * 1024) {
+      throw new Error(`El archivo supera ${MAX_ARCHIVO_MB} MB.`);
+    }
+    const limpio = archivo.name.replace(/[^\w.\-]+/g, "_");
+    const ruta = `recursos/${cursoId}/${Date.now()}_${limpio}`;
+    const referencia = ref(storage, ruta);
+    await uploadBytes(referencia, archivo);
+    datos.url = await getDownloadURL(referencia);
+    datos.archivoNombre = archivo.name;
+    datos.archivoRuta = ruta;
+  }
   await addDoc(collection(db, "recursos"), datos);
 }
 
-export async function eliminarRecurso(id: string) {
-  await deleteDoc(doc(db, "recursos", id));
+export async function eliminarRecurso(r: Recurso) {
+  if (r.archivoRuta) {
+    try {
+      await deleteObject(ref(storage, r.archivoRuta));
+    } catch (e) {
+      console.error(e); // si el archivo ya no existe, igual se quita el recurso
+    }
+  }
+  await deleteDoc(doc(db, "recursos", r.id));
+}
+
+/* ---------- Asistencia ---------- */
+
+export async function obtenerAsistenciaDeCursoFecha(cursoId: string, fecha: string): Promise<Asistencia[]> {
+  const q = query(collection(db, "asistencia"), where("cursoId", "==", cursoId), where("fecha", "==", fecha));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ ...(d.data() as Asistencia), id: d.id }));
+}
+
+export async function obtenerAsistenciaDeEstudiante(estudianteId: string): Promise<Asistencia[]> {
+  const q = query(collection(db, "asistencia"), where("estudianteId", "==", estudianteId));
+  const snap = await getDocs(q);
+  return snap.docs
+    .map((d) => ({ ...(d.data() as Asistencia), id: d.id }))
+    .sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+}
+
+export async function guardarAsistencia(
+  cursoId: string,
+  fecha: string,
+  registros: { estudianteId: string; estado: EstadoAsistencia }[]
+) {
+  const lote = writeBatch(db);
+  for (const r of registros) {
+    const id = `${r.estudianteId}_${cursoId}_${fecha}`;
+    lote.set(doc(db, "asistencia", id), {
+      estudianteId: r.estudianteId,
+      cursoId,
+      fecha,
+      estado: r.estado,
+    });
+  }
+  await lote.commit();
 }
 
 /* ---------- Mensajes ---------- */
