@@ -1,0 +1,451 @@
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import type { Aviso, Curso, Evaluacion, Nota, Periodo, Usuario } from "../types";
+import { obtenerAvisos, obtenerCursos } from "../lib/datos";
+import { guardarNota } from "../lib/admin";
+import {
+  crearEvaluacion,
+  eliminarEvaluacion,
+  obtenerEstudiantesDeNivel,
+  obtenerEvaluaciones,
+  obtenerNotasDeCurso,
+} from "../lib/campus";
+import { fechasLimitePrueba, parsearFechaISO } from "../lib/evaluaciones";
+import { notaValida } from "../lib/mep";
+import Carcasa, { type ItemNav } from "../componentes/Carcasa";
+import Carnet from "../componentes/Carnet";
+import FormAviso from "../componentes/FormAviso";
+
+type Vista = "inicio" | "notas" | "evaluaciones" | "avisos" | "carnet";
+
+const PERIODOS: Periodo[] = [1, 2, 3];
+
+const INICIO: ItemNav = { id: "inicio", etiqueta: "Inicio", icono: "fa-solid fa-house" };
+const NOTAS: ItemNav = { id: "notas", etiqueta: "Notas", icono: "fa-solid fa-chart-simple" };
+const EVALUACIONES: ItemNav = {
+  id: "evaluaciones",
+  etiqueta: "Evaluaciones",
+  icono: "fa-regular fa-calendar",
+};
+const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
+const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
+
+const PESTANAS = [INICIO, NOTAS, EVALUACIONES, AVISOS, CARNET];
+const INFERIOR = [CARNET, NOTAS, INICIO, AVISOS];
+const LATERAL = [NOTAS, EVALUACIONES, AVISOS, CARNET];
+const FAVORITOS = [NOTAS, EVALUACIONES, AVISOS, CARNET];
+
+type Props = {
+  perfil: Usuario;
+  onSalir: () => void;
+};
+
+function formatoFecha(iso: string): string {
+  const [a, m, d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+}
+
+export default function Profesor({ perfil, onSalir }: Props) {
+  const [vista, setVista] = useState<Vista>("inicio");
+  const [cursos, setCursos] = useState<Curso[]>([]);
+  const [avisos, setAvisos] = useState<Aviso[]>([]);
+  const [evaluaciones, setEvaluaciones] = useState<Evaluacion[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Notas
+  const [cursoSel, setCursoSel] = useState("");
+  const [estudiantes, setEstudiantes] = useState<Usuario[]>([]);
+  const [notas, setNotas] = useState<Nota[]>([]);
+  const [ediciones, setEdiciones] = useState<Record<string, string>>({});
+  const [cargandoNotas, setCargandoNotas] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [mensajeNotas, setMensajeNotas] = useState<string | null>(null);
+  const [errorNotas, setErrorNotas] = useState<string | null>(null);
+
+  // Evaluaciones
+  const [cursoEval, setCursoEval] = useState("");
+  const [nombreEval, setNombreEval] = useState("");
+  const [fechaEval, setFechaEval] = useState("");
+  const [mensajeEval, setMensajeEval] = useState<string | null>(null);
+  const [errorEval, setErrorEval] = useState<string | null>(null);
+
+  const misCursos = useMemo(() => cursos.filter((c) => c.profesorId === perfil.uid), [cursos, perfil.uid]);
+  const cursoActual = misCursos.find((c) => c.id === cursoSel) ?? null;
+
+  async function recargarGeneral() {
+    try {
+      const [listaCursos, listaAvisos] = await Promise.all([obtenerCursos(), obtenerAvisos()]);
+      setCursos(listaCursos);
+      setAvisos(listaAvisos);
+    } catch (e) {
+      console.error(e);
+      setError("No se pudieron cargar tus datos. Intenta de nuevo.");
+    }
+    try {
+      setEvaluaciones(await obtenerEvaluaciones());
+    } catch (e) {
+      console.error(e);
+    }
+    setCargando(false);
+  }
+
+  useEffect(() => {
+    recargarGeneral();
+  }, []);
+
+  // Al elegir un curso se cargan sus estudiantes (por nivel) y sus notas.
+  useEffect(() => {
+    if (!cursoActual) {
+      setEstudiantes([]);
+      setNotas([]);
+      return;
+    }
+    let cancelado = false;
+    setCargandoNotas(true);
+    setErrorNotas(null);
+    setMensajeNotas(null);
+    setEdiciones({});
+    Promise.all([obtenerEstudiantesDeNivel(cursoActual.nivel), obtenerNotasDeCurso(cursoActual.id)])
+      .then(([est, nts]) => {
+        if (cancelado) return;
+        setEstudiantes(est);
+        setNotas(nts);
+      })
+      .catch((e) => {
+        console.error(e);
+        if (!cancelado) setErrorNotas("No se pudieron cargar los estudiantes de este curso.");
+      })
+      .finally(() => {
+        if (!cancelado) setCargandoNotas(false);
+      });
+    return () => {
+      cancelado = true;
+    };
+  }, [cursoActual?.id]);
+
+  function valorMostrado(uid: string, p: Periodo): string {
+    const clave = `${uid}_${p}`;
+    if (clave in ediciones) return ediciones[clave];
+    const existente = notas.find((n) => n.estudianteId === uid && n.periodo === p);
+    return existente ? String(existente.valor) : "";
+  }
+
+  async function guardarTodas() {
+    if (!cursoActual) return;
+    setErrorNotas(null);
+    setMensajeNotas(null);
+
+    const pendientes: { uid: string; nombre: string; periodo: Periodo; valor: number }[] = [];
+    for (const clave of Object.keys(ediciones)) {
+      const texto = ediciones[clave].trim().replace(",", ".");
+      if (texto === "") continue;
+      const [uid, p] = clave.split("_");
+      const est = estudiantes.find((e) => e.uid === uid);
+      const numero = Number(texto);
+      if (!notaValida(numero)) {
+        setErrorNotas(`La nota de ${est?.nombre ?? "un estudiante"} debe estar entre 0 y 100.`);
+        return;
+      }
+      pendientes.push({ uid, nombre: est?.nombre ?? "", periodo: Number(p) as Periodo, valor: numero });
+    }
+    if (pendientes.length === 0) {
+      setErrorNotas("No hay cambios para guardar.");
+      return;
+    }
+
+    setGuardando(true);
+    try {
+      await Promise.all(pendientes.map((n) => guardarNota(n.uid, cursoActual.id, n.periodo, n.valor)));
+      setNotas(await obtenerNotasDeCurso(cursoActual.id));
+      setEdiciones({});
+      setMensajeNotas(`Se guardaron ${pendientes.length} nota(s).`);
+    } catch (e) {
+      console.error(e);
+      setErrorNotas(e instanceof Error ? e.message : "No se pudieron guardar las notas.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function guardarEvaluacion(e: FormEvent) {
+    e.preventDefault();
+    setErrorEval(null);
+    setMensajeEval(null);
+    if (!cursoEval || !nombreEval.trim() || !fechaEval) {
+      setErrorEval("Elige el curso, escribe el nombre y la fecha.");
+      return;
+    }
+    try {
+      await crearEvaluacion(cursoEval, nombreEval, fechaEval);
+      setNombreEval("");
+      setFechaEval("");
+      setMensajeEval("Evaluación guardada.");
+      setEvaluaciones(await obtenerEvaluaciones());
+    } catch (err) {
+      console.error(err);
+      setErrorEval(err instanceof Error ? err.message : "No se pudo guardar la evaluación.");
+    }
+  }
+
+  async function quitarEvaluacion(id: string) {
+    if (!window.confirm("¿Eliminar esta evaluación?")) return;
+    try {
+      await eliminarEvaluacion(id);
+      setEvaluaciones(await obtenerEvaluaciones());
+    } catch (err) {
+      console.error(err);
+      setErrorEval("No se pudo eliminar la evaluación.");
+    }
+  }
+
+  const idsMisCursos = new Set(misCursos.map((c) => c.id));
+  const misEvaluaciones = evaluaciones.filter((ev) => idsMisCursos.has(ev.cursoId));
+  const misAvisos = avisos.filter((a) => a.publicadoPor === perfil.nombre);
+
+  function tarjetaAviso(a: Aviso) {
+    return (
+      <div className="ci-pub completa" key={a.id}>
+        <div className="ico">
+          <i className="fa-regular fa-newspaper" />
+        </div>
+        <div className="txt">
+          <div className="tit">{a.titulo}</div>
+          <div className="aut">
+            {a.niveles.length === 0 ? "Todos los niveles" : a.niveles.map((n) => `${n}°`).join(", ")}
+          </div>
+          <div className="pre">{a.texto}</div>
+        </div>
+        <div className="fec">{formatoFecha(a.fecha).slice(0, 5)}</div>
+      </div>
+    );
+  }
+
+  return (
+    <Carcasa
+      nombre={perfil.nombre}
+      textoBanner="Bienvenido a Campus CTP Acosta. Registra notas, programa evaluaciones y publica avisos desde un solo lugar."
+      botonBanner={{ etiqueta: "Ir a Notas", destino: "notas" }}
+      pestanas={PESTANAS}
+      inferior={INFERIOR}
+      lateral={LATERAL}
+      vista={vista}
+      onIr={(id) => setVista(id as Vista)}
+      onSalir={onSalir}
+    >
+      {cargando && <p className="ci-vacio">Cargando tus datos...</p>}
+      {error && <p className="ci-error">{error}</p>}
+
+      {/* INICIO */}
+      {vista === "inicio" && !cargando && (
+        <>
+          <h2 className="ci-h">
+            <i className="fa-solid fa-star" /> Favoritos
+          </h2>
+          <div className="ci-grid">
+            {FAVORITOS.map((f) => (
+              <button className="ci-acceso" key={f.id} onClick={() => setVista(f.id as Vista)}>
+                <span className="ico">
+                  <i className={f.icono} />
+                </span>
+                <span className="nom">{f.etiqueta}</span>
+                <span className="fav">
+                  <i className="fa-solid fa-star" />
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="ci-h-fila">
+            <h3>Mis cursos</h3>
+          </div>
+          {misCursos.length === 0 && (
+            <p className="ci-vacio">Aún no tienes cursos asignados. Consulta con administración.</p>
+          )}
+          {misCursos.map((c) => (
+            <button
+              className="ci-pub"
+              key={c.id}
+              onClick={() => {
+                setCursoSel(c.id);
+                setVista("notas");
+              }}
+            >
+              <div className="ico">
+                <i className="fa-solid fa-book-open" />
+              </div>
+              <div className="txt">
+                <div className="tit" style={{ textTransform: "none" }}>
+                  {c.nombre}
+                </div>
+                <div className="aut">
+                  {c.nivel}° · Grupo {c.grupo}
+                </div>
+                {c.especialidadTecnica && <div className="pre">Especialidad técnica</div>}
+              </div>
+              <div className="fec">
+                <i className="fa-solid fa-chevron-right" />
+              </div>
+            </button>
+          ))}
+        </>
+      )}
+
+      {/* NOTAS */}
+      {vista === "notas" && !cargando && (
+        <>
+          <h2 className="ci-h">Notas</h2>
+          <label className="ci-campo" style={{ marginBottom: 14 }}>
+            <span>Curso</span>
+            <select className="ci-input" value={cursoSel} onChange={(e) => setCursoSel(e.target.value)}>
+              <option value="">Elige un curso</option>
+              {misCursos.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre} · {c.nivel}° {c.grupo}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {cargandoNotas && <p className="ci-vacio">Cargando estudiantes...</p>}
+          {errorNotas && <p className="ci-error">{errorNotas}</p>}
+          {mensajeNotas && <p className="ci-ok">{mensajeNotas}</p>}
+
+          {cursoActual && !cargandoNotas && estudiantes.length === 0 && !errorNotas && (
+            <p className="ci-vacio">No hay estudiantes de {cursoActual.nivel}° registrados.</p>
+          )}
+
+          {cursoActual && estudiantes.length > 0 && (
+            <>
+              <div className="ci-card">
+                <div className="ci-notas-cab">
+                  <span>Estudiante</span>
+                  {PERIODOS.map((p) => (
+                    <span key={p}>{["I", "II", "III"][p - 1]}</span>
+                  ))}
+                </div>
+                {estudiantes.map((est) => (
+                  <div className="ci-notas-fila" key={est.uid}>
+                    <span className="nom">{est.nombre}</span>
+                    {PERIODOS.map((p) => (
+                      <input
+                        key={p}
+                        className="ci-input ci-nota-inp"
+                        inputMode="decimal"
+                        aria-label={`${est.nombre}, periodo ${p}`}
+                        value={valorMostrado(est.uid, p)}
+                        onChange={(e) => setEdiciones((prev) => ({ ...prev, [`${est.uid}_${p}`]: e.target.value }))}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <button className="ci-btn bloque" onClick={guardarTodas} disabled={guardando}>
+                {guardando ? "Guardando..." : "Guardar notas"}
+              </button>
+            </>
+          )}
+        </>
+      )}
+
+      {/* EVALUACIONES */}
+      {vista === "evaluaciones" && !cargando && (
+        <>
+          <h2 className="ci-h">Evaluaciones</h2>
+          <section className="ci-card">
+            <h3 className="ci-h2">Programar evaluación</h3>
+            <form className="ci-form" onSubmit={guardarEvaluacion}>
+              <label className="ci-campo">
+                <span>Curso</span>
+                <select className="ci-input" value={cursoEval} onChange={(e) => setCursoEval(e.target.value)}>
+                  <option value="">Elige un curso</option>
+                  {misCursos.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre} · {c.nivel}° {c.grupo}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="ci-campo">
+                <span>Nombre</span>
+                <input
+                  className="ci-input"
+                  value={nombreEval}
+                  onChange={(e) => setNombreEval(e.target.value)}
+                  placeholder="Prueba 2"
+                />
+              </label>
+              <label className="ci-campo">
+                <span>Fecha de aplicación</span>
+                <input
+                  className="ci-input"
+                  type="date"
+                  value={fechaEval}
+                  onChange={(e) => setFechaEval(e.target.value)}
+                />
+              </label>
+              {mensajeEval && <p className="ci-ok">{mensajeEval}</p>}
+              {errorEval && <p className="ci-error">{errorEval}</p>}
+              <button className="ci-btn bloque" type="submit">
+                Guardar evaluación
+              </button>
+            </form>
+          </section>
+
+          <div className="ci-h-fila">
+            <h3>Programadas</h3>
+          </div>
+          {misEvaluaciones.length === 0 && <p className="ci-vacio">Aún no has programado evaluaciones.</p>}
+          {misEvaluaciones.map((ev) => {
+            const curso = cursos.find((c) => c.id === ev.cursoId);
+            const limites = fechasLimitePrueba(ev.fechaAplicacion);
+            const f = parsearFechaISO(ev.fechaAplicacion);
+            return (
+              <div className="ci-card" key={ev.id}>
+                <div className="ci-evento">
+                  <div className="ci-fecha">
+                    <b>{f.getDate()}</b>
+                    <span>{MESES[f.getMonth()]}</span>
+                  </div>
+                  <div className="txt">
+                    <strong>{ev.nombre}</strong>
+                    <small>{curso ? `${curso.nombre} · ${curso.nivel}° ${curso.grupo}` : "Curso"}</small>
+                  </div>
+                  <button
+                    className="ci-icon-btn"
+                    aria-label="Eliminar evaluación"
+                    onClick={() => quitarEvaluacion(ev.id)}
+                  >
+                    <i className="fa-regular fa-trash-can" />
+                  </button>
+                </div>
+                <div className="ci-limites">
+                  <div>Indicadores, a más tardar: <b>{limites.indicadoresA}</b></div>
+                  <div>Prueba en duplicado, a más tardar: <b>{limites.duplicadoEntregaA}</b></div>
+                  <div>Copia y tabla de especificación, hasta: <b>{limites.copiaEntregaHasta}</b></div>
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+
+      {/* AVISOS */}
+      {vista === "avisos" && !cargando && (
+        <>
+          <h2 className="ci-h">Avisos</h2>
+          <FormAviso autor={perfil.nombre} onPublicado={recargarGeneral} />
+          <div className="ci-h-fila">
+            <h3>Mis publicaciones</h3>
+          </div>
+          {misAvisos.length === 0 && <p className="ci-vacio">Aún no has publicado avisos.</p>}
+          {misAvisos.map(tarjetaAviso)}
+        </>
+      )}
+
+      {/* CARNET */}
+      {vista === "carnet" && <Carnet perfil={perfil} />}
+    </Carcasa>
+  );
+}
+
+const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
