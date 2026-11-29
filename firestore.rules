@@ -91,6 +91,22 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Favoritos de cada persona, guardados en su cuenta.
+    match /favoritos/{uid} {
+      allow read, write: if autenticado() && request.auth.uid == uid;
+    }
+
+    match /asistencia/{id} {
+      allow read: if tienePerfil() && (
+        esAdmin() ||
+        esProfesor() ||
+        resource.data.estudianteId == request.auth.uid ||
+        get(/databases/$(database)/documents/usuarios/$(resource.data.estudianteId))
+          .data.get('encargadoCorreo', '') == miCorreo()
+      );
+      allow write: if esAdmin() || esProfesor();
+    }
+
     match /mensajes/{id} {
       allow read: if tienePerfil() &&
         (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
