@@ -1,1 +1,104 @@
-.
+rules_version = '2';
+
+// REGLAS SUGERIDAS para Campus CTP Acosta.
+// Antes de pegarlas en Firebase (Firestore Database > Reglas), copia y guarda las reglas actuales.
+// Si algo falla al probar, el mensaje de error de la app dice qué permiso falta.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+    function miCorreo() {
+      return request.auth.token.email.lower();
+    }
+    function perfilPath() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+    function tienePerfil() {
+      return autenticado() && exists(perfilPath());
+    }
+    function miRol() {
+      return get(perfilPath()).data.rol;
+    }
+    function esAdmin() {
+      return tienePerfil() && miRol() == 'administrativo';
+    }
+    function esProfesor() {
+      return tienePerfil() && miRol() == 'profesor';
+    }
+
+    match /usuarios/{uid} {
+      // Cada persona ve su perfil; el personal ve a los estudiantes; todos ven al personal;
+      // el encargado ve a sus hijos.
+      allow read: if autenticado() && (
+        request.auth.uid == uid ||
+        esAdmin() ||
+        esProfesor() ||
+        resource.data.rol in ['profesor', 'administrativo'] ||
+        resource.data.get('encargadoCorreo', '') == miCorreo()
+      );
+      // El perfil se crea en el primer ingreso, solo si existe el preregistro y con el rol que dice.
+      allow create: if autenticado() && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/preregistros/$(miCorreo()))
+        && request.resource.data.rol ==
+           get(/databases/$(database)/documents/preregistros/$(miCorreo())).data.rol;
+      allow update, delete: if esAdmin();
+    }
+
+    match /preregistros/{correo} {
+      allow read: if autenticado() && (correo == miCorreo() || esAdmin());
+      allow write: if esAdmin();
+    }
+
+    match /cursos/{id} {
+      allow read: if tienePerfil();
+      allow write: if esAdmin();
+    }
+
+    match /notas/{id} {
+      allow read: if tienePerfil() && (
+        esAdmin() ||
+        esProfesor() ||
+        resource.data.estudianteId == request.auth.uid ||
+        get(/databases/$(database)/documents/usuarios/$(resource.data.estudianteId))
+          .data.get('encargadoCorreo', '') == miCorreo()
+      );
+      allow write: if esAdmin() || esProfesor();
+    }
+
+    match /avisos/{id} {
+      allow read: if tienePerfil();
+      allow create: if esAdmin() || esProfesor();
+      allow update, delete: if esAdmin();
+    }
+
+    match /evaluaciones/{id} {
+      allow read: if tienePerfil();
+      allow write: if esAdmin() || esProfesor();
+    }
+
+    match /horarios/{grupo} {
+      allow read: if tienePerfil();
+      allow write: if esAdmin();
+    }
+
+    match /recursos/{id} {
+      allow read: if tienePerfil();
+      allow create: if esAdmin() || esProfesor();
+      allow delete: if esAdmin() ||
+        (esProfesor() && resource.data.publicadoPorUid == request.auth.uid);
+      allow update: if false;
+    }
+
+    match /mensajes/{id} {
+      allow read: if tienePerfil() &&
+        (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
+      allow create: if tienePerfil() && request.resource.data.de == request.auth.uid;
+      // Quien recibe el mensaje solo puede marcarlo como leído.
+      allow update: if tienePerfil() && resource.data.para == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leido']);
+      allow delete: if false;
+    }
+  }
+}
