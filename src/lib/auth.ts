@@ -1,53 +1,65 @@
 import {
-  signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   type User,
 } from "firebase/auth";
-import { auth, googleProvider } from "./firebase";
-import { DOMINIOS_INSTITUCIONALES, CORREOS_DE_PRUEBA } from "../config";
-
-export const MENSAJE_CORREO_NO_INSTITUCIONAL = "Debes iniciar sesión con tu correo institucional.";
-
-export function esCorreoInstitucional(correo: string | null | undefined): boolean {
-  if (!correo) return false;
-  const minuscula = correo.toLowerCase();
-  if (CORREOS_DE_PRUEBA.includes(minuscula)) return true;
-  const dominio = minuscula.split("@")[1];
-  return !!dominio && DOMINIOS_INSTITUCIONALES.includes(dominio);
-}
+import { auth } from "./firebase";
+import { CLAVE_ESTANDAR } from "../config";
 
 function codigoDeError(e: unknown): string {
   return typeof e === "object" && e !== null && "code" in e ? String((e as { code: unknown }).code) : "";
 }
 
-// Primero intenta con ventana emergente. Si el navegador la bloquea
-// (común en iPhone), pasa a redirección. Al volver de la redirección,
-// la validación del correo la hace App.tsx al detectar la sesión.
-export async function iniciarSesion(): Promise<void> {
+const MENSAJE_INCORRECTO = "Usuario o contraseña incorrectos.";
+
+// Ingreso temporal con clave estándar.
+// 1) Si la persona ya tiene cuenta, entra con su contraseña.
+// 2) Si no tiene cuenta y escribe la clave estándar, se le crea la cuenta.
+//    Después, App.tsx le asigna el rol según el preregistro hecho en Administración.
+export async function iniciarSesion(usuario: string, clave: string): Promise<void> {
+  const correo = usuario.trim().toLowerCase();
+  if (!correo.includes("@")) throw new Error("Escribe tu correo.");
+  if (!clave) throw new Error("Escribe tu contraseña.");
+
   try {
-    const credencial = await signInWithPopup(auth, googleProvider);
-    if (!esCorreoInstitucional(credencial.user.email)) {
-      await signOut(auth);
-      throw new Error(MENSAJE_CORREO_NO_INSTITUCIONAL);
-    }
+    await signInWithEmailAndPassword(auth, correo, clave);
+    return;
   } catch (e) {
     const codigo = codigoDeError(e);
-    if (codigo === "auth/popup-blocked" || codigo === "auth/operation-not-supported-in-this-environment") {
-      await signInWithRedirect(auth, googleProvider);
-      return;
+
+    if (codigo === "auth/operation-not-allowed") {
+      throw new Error("Falta activar 'Correo y contraseña' en Firebase (Authentication > Método de acceso).");
     }
-    // La persona cerró la ventana: no es un error que mostrar.
-    if (codigo === "auth/popup-closed-by-user" || codigo === "auth/cancelled-popup-request") return;
+    if (codigo === "auth/too-many-requests") {
+      throw new Error("Demasiados intentos. Espera unos minutos e inténtalo de nuevo.");
+    }
+    if (codigo === "auth/invalid-email") {
+      throw new Error("El correo no es válido.");
+    }
+
+    const noExisteOClaveMala =
+      codigo === "auth/user-not-found" ||
+      codigo === "auth/invalid-credential" ||
+      codigo === "auth/wrong-password";
+    if (!noExisteOClaveMala) throw e;
+  }
+
+  // No pudo entrar: solo se crea la cuenta si usó la clave estándar.
+  if (clave !== CLAVE_ESTANDAR) throw new Error(MENSAJE_INCORRECTO);
+
+  try {
+    await createUserWithEmailAndPassword(auth, correo, clave);
+  } catch (e) {
+    const codigo = codigoDeError(e);
+    // La cuenta ya existía con otra contraseña.
+    if (codigo === "auth/email-already-in-use") throw new Error(MENSAJE_INCORRECTO);
+    if (codigo === "auth/weak-password") {
+      throw new Error("La clave estándar es muy corta: Firebase pide al menos 6 caracteres.");
+    }
     throw e;
   }
-}
-
-// Se llama al cargar la app para recoger errores de una redirección.
-export async function revisarRedireccion(): Promise<void> {
-  await getRedirectResult(auth);
 }
 
 export function cerrarSesion(): Promise<void> {
