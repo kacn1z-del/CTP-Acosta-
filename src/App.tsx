@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
-import { escucharSesion, iniciarSesion, cerrarSesion } from "./lib/auth";
+import {
+  escucharSesion,
+  iniciarSesion,
+  cerrarSesion,
+  revisarRedireccion,
+  esCorreoInstitucional,
+  MENSAJE_CORREO_NO_INSTITUCIONAL,
+} from "./lib/auth";
 import { obtenerPerfil, obtenerPreregistro } from "./lib/datos";
 import { activarPreregistro } from "./lib/admin";
 import type { Usuario } from "./types";
 import Inicio from "./pantallas/Inicio";
+import Profesor from "./pantallas/Profesor";
 import Administracion from "./pantallas/Administracion";
 import Login from "./pantallas/Login";
 import "./estilos.css";
@@ -30,7 +38,23 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Si se volvió de una redirección con error, se muestra en el login.
+    revisarRedireccion().catch((e) => {
+      console.error(e);
+      setError(e instanceof Error ? e.message : "No se pudo iniciar sesión.");
+    });
+
     const quitar = escucharSesion(async (user) => {
+      // Cubre también el regreso de la redirección.
+      if (user && !esCorreoInstitucional(user.email)) {
+        await cerrarSesion();
+        setUsuarioAuth(null);
+        setPerfil(null);
+        setError(MENSAJE_CORREO_NO_INSTITUCIONAL);
+        setCargando(false);
+        return;
+      }
+
       setUsuarioAuth(user);
       try {
         setPerfil(user ? await cargarPerfil(user) : null);
@@ -85,24 +109,9 @@ export default function App() {
     return <Inicio perfil={perfil} onSalir={cerrarSesion} />;
   }
 
-  if (perfil.rol === "administrativo") {
-    return <Administracion onSalir={cerrarSesion} />;
+  if (perfil.rol === "profesor") {
+    return <Profesor perfil={perfil} onSalir={cerrarSesion} />;
   }
 
-  return (
-    <div className="pagina">
-      <header className="encabezado">
-        <div>
-          <h1>Hola, {perfil.nombre}</h1>
-          <p>Rol: {perfil.rol}</p>
-        </div>
-        <button className="boton secundario" onClick={cerrarSesion}>
-          Salir
-        </button>
-      </header>
-      <section className="tarjeta">
-        <p className="vacio">El panel de profesores está en construcción.</p>
-      </section>
-    </div>
-  );
+  return <Administracion perfil={perfil} onSalir={cerrarSesion} />;
 }
