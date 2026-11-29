@@ -71,6 +71,18 @@ export interface Recurso {
   fecha: string; // YYYY-MM-DD
   publicadoPor: string;
   publicadoPorUid: string;
+  archivoNombre?: string; // si es un archivo subido
+  archivoRuta?: string; // ruta en Storage, para poder borrarlo
+}
+
+export type EstadoAsistencia = "presente" | "ausente" | "tardia" | "justificada";
+
+export interface Asistencia {
+  id: string;
+  estudianteId: string;
+  cursoId: string;
+  fecha: string; // YYYY-MM-DD
+  estado: EstadoAsistencia;
 }
 
 export interface Mensaje {
