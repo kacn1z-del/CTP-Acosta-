@@ -734,3 +734,223 @@
   text-align: center;
   font-size: 1.3rem;
 }
+
+/* ===== Formularios y listas (profesor y administración) ===== */
+.ci-card {
+  background: #fff;
+  border: 1.5px solid var(--borde);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 16px rgba(16, 24, 40, 0.05);
+}
+.ci-h2 {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f2447;
+}
+.ci-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ci-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--gris);
+  font-weight: 700;
+}
+.ci-input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1.5px solid var(--borde);
+  border-radius: 14px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+  color: var(--navy);
+}
+.ci-input:focus {
+  outline: 2px solid #9ec5f5;
+  border-color: var(--azul);
+}
+textarea.ci-input {
+  resize: vertical;
+}
+.ci-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  color: var(--navy);
+}
+.ci-btn.bloque {
+  width: 100%;
+  justify-content: center;
+}
+.ci-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.ci-btn-sec {
+  margin-top: 8px;
+  border: 1.5px solid var(--azul);
+  background: transparent;
+  color: var(--azul);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ci-ok {
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+}
+.ci-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--borde);
+}
+.ci-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.ci-item small {
+  display: block;
+  color: var(--gris);
+  margin-top: 2px;
+  word-break: break-all;
+}
+.ci-niveles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ci-nivel {
+  border: 1.5px solid var(--borde);
+  background: #fff;
+  color: #3a4b63;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ci-nivel.activa {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: #fff;
+}
+
+/* Tabla de notas */
+.ci-notas-cab,
+.ci-notas-fila {
+  display: grid;
+  grid-template-columns: 1fr 58px 58px 58px;
+  gap: 8px;
+  align-items: center;
+}
+.ci-notas-cab {
+  color: var(--gris);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borde);
+}
+.ci-notas-cab span:not(:first-child) {
+  text-align: center;
+}
+.ci-notas-fila {
+  padding: 8px 0;
+  border-bottom: 1px solid #eef2f7;
+}
+.ci-notas-fila:last-child {
+  border-bottom: 0;
+}
+.ci-notas-fila .nom {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.ci-nota-inp {
+  padding: 10px 4px;
+  text-align: center;
+}
+
+/* Eventos / evaluaciones */
+.ci-evento {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ci-evento .txt {
+  flex: 1;
+  min-width: 0;
+}
+.ci-evento .txt strong {
+  display: block;
+  font-size: 1.05rem;
+}
+.ci-evento .txt small {
+  color: var(--gris);
+  font-size: 0.9rem;
+}
+.ci-fecha {
+  flex: 0 0 auto;
+  width: 62px;
+  border-radius: 14px;
+  background: #e9f0fd;
+  color: #1d5fd0;
+  text-align: center;
+  padding: 8px 0;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.ci-fecha b {
+  display: block;
+  font-size: 1.5rem;
+}
+.ci-fecha span {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+.ci-limites {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borde);
+  font-size: 0.88rem;
+  color: var(--gris);
+  display: grid;
+  gap: 4px;
+}
+.ci-limites b {
+  color: var(--navy);
+}
+.ci-evento-card {
+  padding: 14px 16px;
+}
+
+/* Carnet: rol docente y QR */
+.ci-rol.docente {
+  background: #2e8b57;
+  color: #fff;
+}
+.ci-qr {
+  background: #fff;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid #e5eaf3;
+  width: fit-content;
+  margin: 0 auto 6px;
+}
+.ci-carnet .legal small {
+  font-size: 0.75rem;
+}
