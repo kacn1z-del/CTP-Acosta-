@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import "../estilos-login.css";
 
 type Props = {
-  onEntrar: () => void;
+  onEntrar: (usuario: string, clave: string) => void;
   enviando: boolean;
   error: string | null;
 };
@@ -38,6 +38,14 @@ export default function Login({ onEntrar, enviando, error }: Props) {
   const [actual, setActual] = useState(0);
   // Cambia este número al tocar flechas o puntos para reiniciar el temporizador.
   const [reinicio, setReinicio] = useState(0);
+  const [usuario, setUsuario] = useState("");
+  const [clave, setClave] = useState("");
+  const [verClave, setVerClave] = useState(false);
+
+  function enviar(e: FormEvent) {
+    e.preventDefault();
+    onEntrar(usuario, clave);
+  }
 
   useEffect(() => {
     const id = setInterval(() => setActual((i) => (i + 1) % SLIDES.length), 8000);
@@ -58,12 +66,48 @@ export default function Login({ onEntrar, enviando, error }: Props) {
           <div className="lg-card">
             <img src="/img/Layer_2.png" alt="CTP Acosta" className="lg-logo" />
             <h1 className="lg-title">¡Hola de nuevo!</h1>
-            <p className="lg-sub">Ingresa con tu correo institucional.</p>
-
-            <button className="lg-btn" type="button" onClick={onEntrar} disabled={enviando}>
-              <i className="fa-brands fa-google" />
-              {enviando ? "Entrando..." : "¡Vamos!"}
-            </button>
+            <form onSubmit={enviar}>
+              <div className="lg-group">
+                <span className="lg-label">Usuario o Correo electrónico</span>
+                <div className="lg-field lg-field-usuario">
+                  <i className="fa-solid fa-user lft" />
+                  <input
+                    type="email"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    placeholder="Usuario o correo"
+                    value={usuario}
+                    onChange={(e) => setUsuario(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="lg-group">
+                <span className="lg-label">Contraseña</span>
+                <div className="lg-field">
+                  <i className="fa-solid fa-lock lft" />
+                  <input
+                    type={verClave ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="******"
+                    value={clave}
+                    onChange={(e) => setClave(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="rgt"
+                    aria-label="Mostrar u ocultar contraseña"
+                    onClick={() => setVerClave((v) => !v)}
+                  >
+                    <i className={verClave ? "fa-solid fa-eye-slash" : "fa-solid fa-eye"} />
+                  </button>
+                </div>
+              </div>
+              <button className="lg-btn" type="submit" disabled={enviando}>
+                {enviando ? "Entrando..." : "¡Vamos!"}
+              </button>
+            </form>
             {error && <p className="lg-error">{error}</p>}
 
             <div className="lg-card-footer">
