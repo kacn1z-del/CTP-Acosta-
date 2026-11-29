@@ -1,4 +1,4 @@
-export type Rol = "estudiante" | "profesor" | "administrativo";
+export type Rol = "estudiante" | "profesor" | "administrativo" | "encargado";
 
 export type Nivel = 7 | 8 | 9 | 10 | 11 | 12;
 
@@ -10,6 +10,7 @@ export interface Usuario {
   correo: string;
   rol: Rol;
   nivel?: Nivel;
+  grupo?: string; // ej: "11-2"
   encargadoCorreo?: string;
 }
 
@@ -44,4 +45,42 @@ export interface Aviso {
   fecha: string; // formato YYYY-MM-DD
   niveles: Nivel[]; // lista vacía = para todos
   publicadoPor: string;
+}
+
+export type Dia = "Lunes" | "Martes" | "Miércoles" | "Jueves" | "Viernes";
+
+export interface Leccion {
+  dia: Dia;
+  inicio: string; // "07:00"
+  fin: string; // "07:40"
+  materia: string;
+  aula?: string;
+}
+
+export interface Horario {
+  grupo: string;
+  lecciones: Leccion[];
+}
+
+export interface Recurso {
+  id: string;
+  cursoId: string;
+  titulo: string;
+  url: string;
+  descripcion?: string;
+  fecha: string; // YYYY-MM-DD
+  publicadoPor: string;
+  publicadoPorUid: string;
+}
+
+export interface Mensaje {
+  id: string;
+  de: string; // uid
+  deNombre: string;
+  para: string; // uid
+  paraNombre: string;
+  asunto: string;
+  texto: string;
+  fecha: string; // ISO
+  leido: boolean;
 }
