@@ -1,0 +1,269 @@
+import { useEffect, useState, type FormEvent } from "react";
+import type { Mensaje, Usuario } from "../types";
+import {
+  enviarMensaje,
+  marcarLeido,
+  obtenerDestinatarios,
+  obtenerEnviados,
+  obtenerRecibidos,
+} from "../lib/campus";
+
+type Pestana = "recibidos" | "enviados" | "nuevo";
+
+type Props = {
+  perfil: Usuario;
+  // Avisa a la pantalla cuántos mensajes sin leer quedan (para el globito rojo).
+  onNoLeidos: (cantidad: number) => void;
+};
+
+function fechaCorta(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function fechaCompleta(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("es-CR", { dateStyle: "medium", timeStyle: "short" });
+}
+
+export default function Mensajes({ perfil, onNoLeidos }: Props) {
+  const [pestana, setPestana] = useState<Pestana>("recibidos");
+  const [recibidos, setRecibidos] = useState<Mensaje[]>([]);
+  const [enviados, setEnviados] = useState<Mensaje[]>([]);
+  const [abierto, setAbierto] = useState<Mensaje | null>(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [destinatarios, setDestinatarios] = useState<Usuario[]>([]);
+  const [paraUid, setParaUid] = useState("");
+  const [asunto, setAsunto] = useState("");
+  const [texto, setTexto] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+
+  async function cargar() {
+    try {
+      const [r, e] = await Promise.all([obtenerRecibidos(perfil.uid), obtenerEnviados(perfil.uid)]);
+      setRecibidos(r);
+      setEnviados(e);
+      onNoLeidos(r.filter((m) => !m.leido).length);
+    } catch (err) {
+      console.error(err);
+      setError("No se pudieron cargar los mensajes.");
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  useEffect(() => {
+    cargar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [perfil.uid]);
+
+  // La lista de destinatarios se carga solo la primera vez que se abre "Redactar".
+  useEffect(() => {
+    if (pestana !== "nuevo" || destinatarios.length > 0) return;
+    obtenerDestinatarios(perfil)
+      .then(setDestinatarios)
+      .catch((err) => {
+        console.error(err);
+        setError("No se pudo cargar la lista de destinatarios.");
+      });
+  }, [pestana, destinatarios.length, perfil]);
+
+  async function abrir(m: Mensaje) {
+    setAbierto(m);
+    if (m.para === perfil.uid && !m.leido) {
+      try {
+        await marcarLeido(m.id);
+        const actualizados = recibidos.map((x) => (x.id === m.id ? { ...x, leido: true } : x));
+        setRecibidos(actualizados);
+        onNoLeidos(actualizados.filter((x) => !x.leido).length);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  }
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMensaje(null);
+    const para = destinatarios.find((d) => d.uid === paraUid);
+    if (!para) {
+      setError("Elige a quién enviar el mensaje.");
+      return;
+    }
+    if (!asunto.trim() || !texto.trim()) {
+      setError("Escribe el asunto y el mensaje.");
+      return;
+    }
+    setEnviando(true);
+    try {
+      await enviarMensaje(perfil, para, asunto, texto);
+      setAsunto("");
+      setTexto("");
+      setParaUid("");
+      setMensaje("Mensaje enviado.");
+      await cargar();
+      setPestana("enviados");
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "No se pudo enviar el mensaje.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  const noLeidos = recibidos.filter((m) => !m.leido).length;
+
+  if (abierto) {
+    const esMio = abierto.de === perfil.uid;
+    return (
+      <>
+        <button className="ci-volver" onClick={() => setAbierto(null)}>
+          <i className="fa-solid fa-arrow-left" /> Volver
+        </button>
+        <article className="ci-card ci-detalle">
+          <h2>{abierto.asunto}</h2>
+          <div className="meta">
+            <span>
+              <i className="fa-regular fa-user" /> {esMio ? `Para: ${abierto.paraNombre}` : `De: ${abierto.deNombre}`}
+            </span>
+            <span>
+              <i className="fa-regular fa-clock" /> {fechaCompleta(abierto.fecha)}
+            </span>
+          </div>
+          <p className="cuerpo">{abierto.texto}</p>
+          {!esMio && (
+            <button
+              className="ci-btn"
+              onClick={() => {
+                const remitente = destinatarios.find((d) => d.uid === abierto.de);
+                setParaUid(remitente ? remitente.uid : "");
+                setAsunto(abierto.asunto.startsWith("Re: ") ? abierto.asunto : `Re: ${abierto.asunto}`);
+                setAbierto(null);
+                setPestana("nuevo");
+                if (!remitente) {
+                  obtenerDestinatarios(perfil)
+                    .then((lista) => {
+                      setDestinatarios(lista);
+                      setParaUid(lista.find((d) => d.uid === abierto.de)?.uid ?? "");
+                    })
+                    .catch(console.error);
+                }
+              }}
+            >
+              <i className="fa-solid fa-reply" /> Responder
+            </button>
+          )}
+        </article>
+      </>
+    );
+  }
+
+  const lista = pestana === "recibidos" ? recibidos : enviados;
+
+  return (
+    <>
+      <h2 className="ci-h">Mensajes</h2>
+      <div className="ci-chips" style={{ marginTop: 0 }}>
+        <button
+          className={`ci-chip${pestana === "recibidos" ? " activa" : ""}`}
+          onClick={() => setPestana("recibidos")}
+        >
+          Recibidos{noLeidos > 0 ? ` (${noLeidos})` : ""}
+        </button>
+        <button
+          className={`ci-chip${pestana === "enviados" ? " activa" : ""}`}
+          onClick={() => setPestana("enviados")}
+        >
+          Enviados
+        </button>
+        <button
+          className={`ci-chip${pestana === "nuevo" ? " activa" : ""}`}
+          onClick={() => {
+            setMensaje(null);
+            setPestana("nuevo");
+          }}
+        >
+          Redactar
+        </button>
+      </div>
+
+      {error && <p className="ci-error">{error}</p>}
+      {mensaje && <p className="ci-ok">{mensaje}</p>}
+      {cargando && <p className="ci-vacio">Cargando mensajes...</p>}
+
+      {pestana !== "nuevo" && !cargando && lista.length === 0 && (
+        <p className="ci-vacio">{pestana === "recibidos" ? "No tienes mensajes." : "Aún no has enviado mensajes."}</p>
+      )}
+
+      {pestana !== "nuevo" &&
+        lista.map((m) => {
+          const sinLeer = pestana === "recibidos" && !m.leido;
+          return (
+            <div
+              className={`ci-pub${sinLeer ? " sin-leer" : ""}`}
+              key={m.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => abrir(m)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") abrir(m);
+              }}
+            >
+              <div className="ico">
+                <i className={sinLeer ? "fa-solid fa-envelope" : "fa-regular fa-envelope-open"} />
+              </div>
+              <div className="txt">
+                <div className="tit" style={{ textTransform: "none" }}>
+                  {m.asunto}
+                </div>
+                <div className="aut">{pestana === "recibidos" ? m.deNombre : `Para: ${m.paraNombre}`}</div>
+                <div className="pre">{m.texto}</div>
+              </div>
+              <div className="fec">{fechaCorta(m.fecha)}</div>
+            </div>
+          );
+        })}
+
+      {pestana === "nuevo" && (
+        <section className="ci-card">
+          <form className="ci-form" onSubmit={enviar}>
+            <label className="ci-campo">
+              <span>Para</span>
+              <select className="ci-input" value={paraUid} onChange={(e) => setParaUid(e.target.value)}>
+                <option value="">Elige a quién escribir</option>
+                {destinatarios.map((d) => (
+                  <option key={d.uid} value={d.uid}>
+                    {d.nombre}
+                    {d.rol === "profesor" ? " · Docente" : d.rol === "administrativo" ? " · Administración" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="ci-campo">
+              <span>Asunto</span>
+              <input className="ci-input" value={asunto} onChange={(e) => setAsunto(e.target.value)} />
+            </label>
+            <label className="ci-campo">
+              <span>Mensaje</span>
+              <textarea
+                className="ci-input"
+                rows={6}
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+              />
+            </label>
+            <button className="ci-btn bloque" type="submit" disabled={enviando}>
+              {enviando ? "Enviando..." : "Enviar"}
+            </button>
+          </form>
+        </section>
+      )}
+    </>
+  );
+}
