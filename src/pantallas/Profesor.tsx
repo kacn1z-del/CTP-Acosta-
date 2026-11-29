@@ -1,23 +1,40 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import type { Aviso, Curso, Evaluacion, Nota, Periodo, Usuario } from "../types";
+import type { Aviso, Curso, Evaluacion, Nota, Periodo, Recurso, Usuario } from "../types";
 import { obtenerAvisos, obtenerCursos } from "../lib/datos";
 import { guardarNota } from "../lib/admin";
 import {
   crearEvaluacion,
+  crearRecurso,
   eliminarEvaluacion,
+  eliminarRecurso,
   obtenerEstudiantesDeNivel,
   obtenerEvaluaciones,
   obtenerNotasDeCurso,
+  obtenerRecibidos,
+  obtenerRecursos,
 } from "../lib/campus";
 import { fechasLimitePrueba, parsearFechaISO } from "../lib/evaluaciones";
 import { notaValida } from "../lib/mep";
 import Carcasa, { type ItemNav } from "../componentes/Carcasa";
+import Accesos, { type Acceso } from "../componentes/Accesos";
 import Carnet from "../componentes/Carnet";
 import FormAviso from "../componentes/FormAviso";
+import Mensajes from "../componentes/Mensajes";
+import RecursosVista from "../componentes/RecursosVista";
+import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 
-type Vista = "inicio" | "notas" | "evaluaciones" | "avisos" | "carnet";
+type Vista =
+  | "inicio"
+  | "notas"
+  | "evaluaciones"
+  | "recursos"
+  | "avisos"
+  | "publicacion"
+  | "mensajes"
+  | "carnet";
 
 const PERIODOS: Periodo[] = [1, 2, 3];
+const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
 const INICIO: ItemNav = { id: "inicio", etiqueta: "Inicio", icono: "fa-solid fa-house" };
 const NOTAS: ItemNav = { id: "notas", etiqueta: "Notas", icono: "fa-solid fa-chart-simple" };
@@ -26,13 +43,10 @@ const EVALUACIONES: ItemNav = {
   etiqueta: "Evaluaciones",
   icono: "fa-regular fa-calendar",
 };
+const RECURSOS: ItemNav = { id: "recursos", etiqueta: "Recursos", icono: "fa-regular fa-folder-open" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
+const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
-
-const PESTANAS = [INICIO, NOTAS, EVALUACIONES, AVISOS, CARNET];
-const INFERIOR = [CARNET, NOTAS, INICIO, AVISOS];
-const LATERAL = [NOTAS, EVALUACIONES, AVISOS, CARNET];
-const FAVORITOS = [NOTAS, EVALUACIONES, AVISOS, CARNET];
 
 type Props = {
   perfil: Usuario;
@@ -46,9 +60,12 @@ function formatoFecha(iso: string): string {
 
 export default function Profesor({ perfil, onSalir }: Props) {
   const [vista, setVista] = useState<Vista>("inicio");
+  const [avisoAbierto, setAvisoAbierto] = useState<Aviso | null>(null);
   const [cursos, setCursos] = useState<Curso[]>([]);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [evaluaciones, setEvaluaciones] = useState<Evaluacion[]>([]);
+  const [recursos, setRecursos] = useState<Recurso[]>([]);
+  const [noLeidos, setNoLeidos] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +86,14 @@ export default function Profesor({ perfil, onSalir }: Props) {
   const [mensajeEval, setMensajeEval] = useState<string | null>(null);
   const [errorEval, setErrorEval] = useState<string | null>(null);
 
+  // Recursos
+  const [cursoRec, setCursoRec] = useState("");
+  const [tituloRec, setTituloRec] = useState("");
+  const [urlRec, setUrlRec] = useState("");
+  const [descRec, setDescRec] = useState("");
+  const [mensajeRec, setMensajeRec] = useState<string | null>(null);
+  const [errorRec, setErrorRec] = useState<string | null>(null);
+
   const misCursos = useMemo(() => cursos.filter((c) => c.profesorId === perfil.uid), [cursos, perfil.uid]);
   const cursoActual = misCursos.find((c) => c.id === cursoSel) ?? null;
 
@@ -81,19 +106,25 @@ export default function Profesor({ perfil, onSalir }: Props) {
       console.error(e);
       setError("No se pudieron cargar tus datos. Intenta de nuevo.");
     }
-    try {
-      setEvaluaciones(await obtenerEvaluaciones());
-    } catch (e) {
-      console.error(e);
+    const opcionales = await Promise.allSettled([
+      obtenerEvaluaciones(),
+      obtenerRecursos(),
+      obtenerRecibidos(perfil.uid),
+    ]);
+    if (opcionales[0].status === "fulfilled") setEvaluaciones(opcionales[0].value);
+    if (opcionales[1].status === "fulfilled") setRecursos(opcionales[1].value);
+    if (opcionales[2].status === "fulfilled") {
+      setNoLeidos(opcionales[2].value.filter((m) => !m.leido).length);
     }
     setCargando(false);
   }
 
   useEffect(() => {
     recargarGeneral();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Al elegir un curso se cargan sus estudiantes (por nivel) y sus notas.
+  // Al elegir un curso se cargan sus estudiantes (por nivel y grupo) y sus notas.
   useEffect(() => {
     if (!cursoActual) {
       setEstudiantes([]);
@@ -108,7 +139,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
     Promise.all([obtenerEstudiantesDeNivel(cursoActual.nivel), obtenerNotasDeCurso(cursoActual.id)])
       .then(([est, nts]) => {
         if (cancelado) return;
-        setEstudiantes(est);
+        // Si el estudiante tiene grupo, solo aparece en los cursos de su grupo.
+        setEstudiantes(est.filter((e) => !e.grupo || e.grupo === cursoActual.grupo));
         setNotas(nts);
       })
       .catch((e) => {
@@ -135,7 +167,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
     setErrorNotas(null);
     setMensajeNotas(null);
 
-    const pendientes: { uid: string; nombre: string; periodo: Periodo; valor: number }[] = [];
+    const pendientes: { uid: string; periodo: Periodo; valor: number }[] = [];
     for (const clave of Object.keys(ediciones)) {
       const texto = ediciones[clave].trim().replace(",", ".");
       if (texto === "") continue;
@@ -146,7 +178,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
         setErrorNotas(`La nota de ${est?.nombre ?? "un estudiante"} debe estar entre 0 y 100.`);
         return;
       }
-      pendientes.push({ uid, nombre: est?.nombre ?? "", periodo: Number(p) as Periodo, valor: numero });
+      pendientes.push({ uid, periodo: Number(p) as Periodo, valor: numero });
     }
     if (pendientes.length === 0) {
       setErrorNotas("No hay cambios para guardar.");
@@ -198,37 +230,75 @@ export default function Profesor({ perfil, onSalir }: Props) {
     }
   }
 
+  async function guardarRecurso(e: FormEvent) {
+    e.preventDefault();
+    setErrorRec(null);
+    setMensajeRec(null);
+    if (!cursoRec || !tituloRec.trim() || !urlRec.trim()) {
+      setErrorRec("Elige el curso y escribe el título y el enlace.");
+      return;
+    }
+    if (!/^https?:\/\//i.test(urlRec.trim())) {
+      setErrorRec("El enlace debe empezar con http:// o https://");
+      return;
+    }
+    try {
+      await crearRecurso(cursoRec, tituloRec, urlRec, descRec, perfil);
+      setTituloRec("");
+      setUrlRec("");
+      setDescRec("");
+      setMensajeRec("Recurso publicado.");
+      setRecursos(await obtenerRecursos());
+    } catch (err) {
+      console.error(err);
+      setErrorRec(err instanceof Error ? err.message : "No se pudo publicar el recurso.");
+    }
+  }
+
+  async function quitarRecurso(r: Recurso) {
+    if (!window.confirm(`¿Eliminar "${r.titulo}"?`)) return;
+    try {
+      await eliminarRecurso(r.id);
+      setRecursos(await obtenerRecursos());
+    } catch (err) {
+      console.error(err);
+      setErrorRec("No se pudo eliminar el recurso.");
+    }
+  }
+
   const idsMisCursos = new Set(misCursos.map((c) => c.id));
   const misEvaluaciones = evaluaciones.filter((ev) => idsMisCursos.has(ev.cursoId));
+  const misRecursos = recursos.filter((r) => r.publicadoPorUid === perfil.uid);
   const misAvisos = avisos.filter((a) => a.publicadoPor === perfil.nombre);
 
-  function tarjetaAviso(a: Aviso) {
-    return (
-      <div className="ci-pub completa" key={a.id}>
-        <div className="ico">
-          <i className="fa-regular fa-newspaper" />
-        </div>
-        <div className="txt">
-          <div className="tit">{a.titulo}</div>
-          <div className="aut">
-            {a.niveles.length === 0 ? "Todos los niveles" : a.niveles.map((n) => `${n}°`).join(", ")}
-          </div>
-          <div className="pre">{a.texto}</div>
-        </div>
-        <div className="fec">{formatoFecha(a.fecha).slice(0, 5)}</div>
-      </div>
-    );
+  const pestanas = [INICIO, NOTAS, EVALUACIONES, RECURSOS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
+  const lateral = [NOTAS, EVALUACIONES, RECURSOS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+
+  const accesos: Acceso[] = [
+    { ...NOTAS, categoria: "academico", favoritoPorDefecto: true },
+    { ...EVALUACIONES, categoria: "academico", favoritoPorDefecto: true },
+    { ...RECURSOS, categoria: "academico", favoritoPorDefecto: true },
+    { ...AVISOS, categoria: "general", favoritoPorDefecto: true },
+    { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
+    { ...CARNET, categoria: "general", favoritoPorDefecto: false },
+  ];
+
+  function abrirAviso(a: Aviso) {
+    setAvisoAbierto(a);
+    setVista("publicacion");
+    window.scrollTo({ top: 0 });
   }
 
   return (
     <Carcasa
-      nombre={perfil.nombre}
-      textoBanner="Bienvenido a Campus CTP Acosta. Registra notas, programa evaluaciones y publica avisos desde un solo lugar."
+      perfil={perfil}
+      textoBanner="Bienvenido a Campus CTP Acosta. Registra notas, programa evaluaciones, comparte recursos y publica avisos desde un solo lugar."
       botonBanner={{ etiqueta: "Ir a Notas", destino: "notas" }}
-      pestanas={PESTANAS}
-      inferior={INFERIOR}
-      lateral={LATERAL}
-      vista={vista}
+      pestanas={pestanas}
+      inferior={inferior}
+      lateral={lateral}
+      vista={vista === "publicacion" ? "avisos" : vista}
       onIr={(id) => setVista(id as Vista)}
       onSalir={onSalir}
     >
@@ -238,22 +308,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {/* INICIO */}
       {vista === "inicio" && !cargando && (
         <>
-          <h2 className="ci-h">
-            <i className="fa-solid fa-star" /> Favoritos
-          </h2>
-          <div className="ci-grid">
-            {FAVORITOS.map((f) => (
-              <button className="ci-acceso" key={f.id} onClick={() => setVista(f.id as Vista)}>
-                <span className="ico">
-                  <i className={f.icono} />
-                </span>
-                <span className="nom">{f.etiqueta}</span>
-                <span className="fav">
-                  <i className="fa-solid fa-star" />
-                </span>
-              </button>
-            ))}
-          </div>
+          <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
 
           <div className="ci-h-fila">
             <h3>Mis cursos</h3>
@@ -262,9 +317,11 @@ export default function Profesor({ perfil, onSalir }: Props) {
             <p className="ci-vacio">Aún no tienes cursos asignados. Consulta con administración.</p>
           )}
           {misCursos.map((c) => (
-            <button
+            <div
               className="ci-pub"
               key={c.id}
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 setCursoSel(c.id);
                 setVista("notas");
@@ -285,7 +342,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
               <div className="fec">
                 <i className="fa-solid fa-chevron-right" />
               </div>
-            </button>
+            </div>
           ))}
         </>
       )}
@@ -311,7 +368,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
           {mensajeNotas && <p className="ci-ok">{mensajeNotas}</p>}
 
           {cursoActual && !cargandoNotas && estudiantes.length === 0 && !errorNotas && (
-            <p className="ci-vacio">No hay estudiantes de {cursoActual.nivel}° registrados.</p>
+            <p className="ci-vacio">No hay estudiantes registrados para este curso.</p>
           )}
 
           {cursoActual && estudiantes.length > 0 && (
@@ -429,6 +486,58 @@ export default function Profesor({ perfil, onSalir }: Props) {
         </>
       )}
 
+      {/* RECURSOS */}
+      {vista === "recursos" && !cargando && (
+        <>
+          <h2 className="ci-h">Recursos</h2>
+          <section className="ci-card">
+            <h3 className="ci-h2">Compartir un recurso</h3>
+            <form className="ci-form" onSubmit={guardarRecurso}>
+              <label className="ci-campo">
+                <span>Curso</span>
+                <select className="ci-input" value={cursoRec} onChange={(e) => setCursoRec(e.target.value)}>
+                  <option value="">Elige un curso</option>
+                  {misCursos.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre} · {c.nivel}° {c.grupo}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="ci-campo">
+                <span>Título</span>
+                <input className="ci-input" value={tituloRec} onChange={(e) => setTituloRec(e.target.value)} />
+              </label>
+              <label className="ci-campo">
+                <span>Enlace (Drive, YouTube, etc.)</span>
+                <input
+                  className="ci-input"
+                  type="url"
+                  inputMode="url"
+                  value={urlRec}
+                  onChange={(e) => setUrlRec(e.target.value)}
+                  placeholder="https://"
+                />
+              </label>
+              <label className="ci-campo">
+                <span>Descripción (opcional)</span>
+                <input className="ci-input" value={descRec} onChange={(e) => setDescRec(e.target.value)} />
+              </label>
+              {mensajeRec && <p className="ci-ok">{mensajeRec}</p>}
+              {errorRec && <p className="ci-error">{errorRec}</p>}
+              <button className="ci-btn bloque" type="submit">
+                Publicar recurso
+              </button>
+            </form>
+          </section>
+
+          <div className="ci-h-fila">
+            <h3>Mis recursos</h3>
+          </div>
+          <RecursosVista recursos={misRecursos} cursos={cursos} onEliminar={quitarRecurso} />
+        </>
+      )}
+
       {/* AVISOS */}
       {vista === "avisos" && !cargando && (
         <>
@@ -438,14 +547,21 @@ export default function Profesor({ perfil, onSalir }: Props) {
             <h3>Mis publicaciones</h3>
           </div>
           {misAvisos.length === 0 && <p className="ci-vacio">Aún no has publicado avisos.</p>}
-          {misAvisos.map(tarjetaAviso)}
+          {misAvisos.map((a) => (
+            <TarjetaAviso key={a.id} aviso={a} onAbrir={abrirAviso} mostrarNiveles />
+          ))}
         </>
       )}
+
+      {vista === "publicacion" && avisoAbierto && (
+        <DetalleAviso aviso={avisoAbierto} onVolver={() => setVista("avisos")} />
+      )}
+
+      {/* MENSAJES */}
+      {vista === "mensajes" && <Mensajes perfil={perfil} onNoLeidos={setNoLeidos} />}
 
       {/* CARNET */}
       {vista === "carnet" && <Carnet perfil={perfil} />}
     </Carcasa>
   );
 }
-
-const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
