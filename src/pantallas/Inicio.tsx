@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Aviso, Curso, Evaluacion, Leccion, Nota, Recurso, Usuario } from "../types";
+import type { Asistencia, Aviso, Curso, Evaluacion, Leccion, Nota, Recurso, Usuario } from "../types";
 import { obtenerAvisos, obtenerCursos, obtenerNotasDeEstudiante } from "../lib/datos";
 import {
   construirEventos,
+  obtenerAsistenciaDeEstudiante,
   obtenerEvaluaciones,
   obtenerHorario,
   obtenerRecibidos,
@@ -17,6 +18,8 @@ import ListaEventos from "../componentes/Calendario";
 import HorarioVista from "../componentes/HorarioVista";
 import RecursosVista from "../componentes/RecursosVista";
 import Mensajes from "../componentes/Mensajes";
+import AsistenciaVista from "../componentes/AsistenciaVista";
+import { useAvisosNuevos } from "../lib/novedades";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 
 type Vista =
@@ -26,6 +29,7 @@ type Vista =
   | "notas"
   | "calendario"
   | "horarios"
+  | "asistencia"
   | "recursos"
   | "mensajes"
   | "carnet";
@@ -34,6 +38,7 @@ const INICIO: ItemNav = { id: "inicio", etiqueta: "Inicio", icono: "fa-solid fa-
 const NOTAS: ItemNav = { id: "notas", etiqueta: "Mis notas", icono: "fa-solid fa-chart-pie" };
 const CALENDARIO: ItemNav = { id: "calendario", etiqueta: "Calendario", icono: "fa-regular fa-calendar" };
 const HORARIOS: ItemNav = { id: "horarios", etiqueta: "Horarios", icono: "fa-solid fa-table-cells-large" };
+const ASISTENCIA: ItemNav = { id: "asistencia", etiqueta: "Asistencia", icono: "fa-regular fa-calendar-check" };
 const RECURSOS: ItemNav = { id: "recursos", etiqueta: "Recursos", icono: "fa-regular fa-folder-open" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
@@ -53,6 +58,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
   const [evaluaciones, setEvaluaciones] = useState<Evaluacion[]>([]);
   const [recursos, setRecursos] = useState<Recurso[]>([]);
   const [lecciones, setLecciones] = useState<Leccion[]>([]);
+  const [asistencia, setAsistencia] = useState<Asistencia[]>([]);
   const [noLeidos, setNoLeidos] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -83,6 +89,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
         obtenerRecursos(),
         perfil.grupo ? obtenerHorario(perfil.grupo) : Promise.resolve([] as Leccion[]),
         obtenerRecibidos(perfil.uid),
+        obtenerAsistenciaDeEstudiante(perfil.uid),
       ]);
       if (!cancelado) {
         if (opcionales[0].status === "fulfilled") setEvaluaciones(opcionales[0].value);
@@ -91,6 +98,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
         if (opcionales[3].status === "fulfilled") {
           setNoLeidos(opcionales[3].value.filter((m) => !m.leido).length);
         }
+        if (opcionales[4].status === "fulfilled") setAsistencia(opcionales[4].value);
         setCargando(false);
       }
     }
@@ -109,6 +117,13 @@ export default function Inicio({ perfil, onSalir }: Props) {
       (perfil.nivel !== undefined && a.niveles.includes(perfil.nivel))
   );
 
+  const { nuevos, marcarVistos } = useAvisosNuevos(perfil.uid, avisosVisibles, !cargando);
+  useEffect(() => {
+    if (vista === "avisos" || vista === "publicacion") marcarVistos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vista]);
+  const AVISOS_N = { ...AVISOS, contador: nuevos };
+
   // Cursos del estudiante: los de su grupo; si no tiene grupo, los de su nivel.
   const esMiCurso = (c: Curso) => (perfil.grupo ? c.grupo === perfil.grupo : c.nivel === perfil.nivel);
   const eventos = useMemo(
@@ -120,10 +135,11 @@ export default function Inicio({ perfil, onSalir }: Props) {
   const idsMisCursos = new Set(misCursos.map((c) => c.id));
   const misRecursos = recursos.filter((r) => idsMisCursos.has(r.cursoId));
 
-  const pestanas = [INICIO, NOTAS, CALENDARIO, HORARIOS, RECURSOS, { ...MENSAJES, contador: noLeidos }, CARNET];
-  const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
+  const pestanas = [INICIO, NOTAS, ASISTENCIA, CALENDARIO, HORARIOS, RECURSOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS_N];
   const lateral = [
-    AVISOS,
+    AVISOS_N,
+    ASISTENCIA,
     CALENDARIO,
     RECURSOS,
     { ...MENSAJES, contador: noLeidos },
@@ -133,7 +149,8 @@ export default function Inicio({ perfil, onSalir }: Props) {
   ];
 
   const accesos: Acceso[] = [
-    { ...AVISOS, categoria: "general", favoritoPorDefecto: true },
+    { ...AVISOS_N, categoria: "general", favoritoPorDefecto: true },
+    { ...ASISTENCIA, categoria: "academico", favoritoPorDefecto: false },
     { ...NOTAS, etiqueta: "Notas", categoria: "academico", favoritoPorDefecto: true },
     { ...CALENDARIO, categoria: "academico", favoritoPorDefecto: true },
     { ...HORARIOS, categoria: "academico", favoritoPorDefecto: true },
@@ -213,6 +230,14 @@ export default function Inicio({ perfil, onSalir }: Props) {
         <>
           <h2 className="ci-h">Calendario</h2>
           <ListaEventos eventos={eventos} />
+        </>
+      )}
+
+      {/* ASISTENCIA */}
+      {vista === "asistencia" && !cargando && (
+        <>
+          <h2 className="ci-h">Asistencia</h2>
+          <AsistenciaVista registros={asistencia} cursos={cursos} />
         </>
       )}
 
