@@ -6,6 +6,7 @@ import { activarPreregistro } from "./lib/admin";
 import type { Usuario } from "./types";
 import Inicio from "./pantallas/Inicio";
 import Profesor from "./pantallas/Profesor";
+import Encargado from "./pantallas/Encargado";
 import Administracion from "./pantallas/Administracion";
 import Login from "./pantallas/Login";
 import "./estilos.css";
@@ -88,6 +89,10 @@ export default function App() {
 
   if (perfil.rol === "profesor") {
     return <Profesor perfil={perfil} onSalir={cerrarSesion} />;
+  }
+
+  if (perfil.rol === "encargado") {
+    return <Encargado perfil={perfil} onSalir={cerrarSesion} />;
   }
 
   return <Administracion perfil={perfil} onSalir={cerrarSesion} />;
