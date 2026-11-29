@@ -4,6 +4,27 @@ import Mascota from "./Mascota";
 import PerfilModal from "./PerfilModal";
 import "../estilos-inicio.css";
 
+const NOMBRE_COLEGIO = "Colegio Técnico Profesional de Acosta";
+
+// Cada letra se anima con un pequeño retraso: efecto de ola.
+function TituloAnimado() {
+  let n = 0;
+  return (
+    <h1 className="ci-colegio" aria-label={NOMBRE_COLEGIO}>
+      {NOMBRE_COLEGIO.split(" ").map((palabra, i) => (
+        <span className="ci-palabra" aria-hidden="true" key={i}>
+          {palabra.split("").map((letra) => (
+            <span className="ci-letra" key={n} style={{ animationDelay: `${(n++ * 0.08).toFixed(2)}s` }}>
+              {letra}
+            </span>
+          ))}
+          {" "}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
 export type ItemNav = {
   id: string;
   etiqueta: string;
@@ -90,7 +111,7 @@ export default function Carcasa({
             )}
           </div>
           <img className="ci-escudo" src="/img/Layer_2.png" alt="Escudo CTP Acosta" />
-          <h1 className="ci-colegio">Colegio Técnico Profesional de Acosta</h1>
+          <TituloAnimado />
         </header>
 
         <div className="ci-cuerpo">
