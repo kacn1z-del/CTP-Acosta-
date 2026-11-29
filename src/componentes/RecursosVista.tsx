@@ -32,12 +32,13 @@ export default function RecursosVista({ recursos, cursos, onEliminar }: Props) {
                 <div className="ci-item" key={r.id}>
                   <div className="ci-recurso">
                     <div className="ico">
-                      <i className="fa-solid fa-link" />
+                      <i className={r.archivoRuta ? "fa-solid fa-file-arrow-down" : "fa-solid fa-link"} />
                     </div>
                     <div className="txt">
                       <a href={r.url} target="_blank" rel="noopener noreferrer">
                         {r.titulo}
                       </a>
+                      {r.archivoNombre && <small>Archivo: {r.archivoNombre}</small>}
                       {r.descripcion && <p>{r.descripcion}</p>}
                       <small>
                         {r.publicadoPor} · {fechaCorta(r.fecha)}
