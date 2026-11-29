@@ -1283,3 +1283,57 @@ textarea.ci-input {
   display: block;
   color: var(--gris);
 }
+
+/* ===== Asistencia ===== */
+.ci-resumen-asis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ci-asis-caja {
+  background: #fff;
+  border: 1.5px solid var(--borde);
+  border-radius: 16px;
+  padding: 10px 4px;
+  text-align: center;
+}
+.ci-asis-caja b {
+  display: block;
+  font-size: 1.5rem;
+}
+.ci-asis-caja span {
+  font-size: 0.78rem;
+  color: var(--gris);
+}
+.ci-asis-caja.presente b { color: #1f9d55; }
+.ci-asis-caja.ausente b { color: #e5484d; }
+.ci-asis-caja.tardia b { color: #d98a00; }
+.ci-asis-caja.justificada b { color: var(--azul); }
+.ci-pub .ico.asis-ausente { background: #fde8e8; color: #e5484d; }
+.ci-pub .ico.asis-tardia { background: #fff3d6; color: #d98a00; }
+.ci-pub .ico.asis-justificada { background: #e9f0fd; color: var(--azul); }
+.ci-lista-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--borde);
+}
+.ci-lista-fila:first-child { border-top: 0; }
+.ci-lista-fila .nom { flex: 1; min-width: 0; font-weight: 700; }
+.ci-estados { display: flex; gap: 6px; }
+.ci-est {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1.5px solid var(--borde);
+  background: #fff;
+  color: var(--gris);
+  font-weight: 800;
+  cursor: pointer;
+}
+.ci-est.activa.presente { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+.ci-est.activa.ausente { background: #e5484d; border-color: #e5484d; color: #fff; }
+.ci-est.activa.tardia { background: #d98a00; border-color: #d98a00; color: #fff; }
+.ci-est.activa.justificada { background: var(--azul); border-color: var(--azul); color: #fff; }
