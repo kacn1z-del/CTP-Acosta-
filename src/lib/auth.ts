@@ -1,6 +1,9 @@
 import {
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  reauthenticateWithCredential,
   signInWithEmailAndPassword,
+  updatePassword,
   signOut,
   onAuthStateChanged,
   type User,
@@ -58,6 +61,24 @@ export async function iniciarSesion(usuario: string, clave: string): Promise<voi
     if (codigo === "auth/weak-password") {
       throw new Error("La clave estándar es muy corta: Firebase pide al menos 6 caracteres.");
     }
+    throw e;
+  }
+}
+
+// Cambia la contraseña de la persona que tiene la sesión abierta.
+export async function cambiarClave(actual: string, nueva: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || !user.email) throw new Error("No hay una sesión activa.");
+  try {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, actual));
+    await updatePassword(user, nueva);
+  } catch (e) {
+    const codigo = codigoDeError(e);
+    if (codigo === "auth/invalid-credential" || codigo === "auth/wrong-password") {
+      throw new Error("La contraseña actual no es correcta.");
+    }
+    if (codigo === "auth/weak-password") throw new Error("La nueva contraseña debe tener al menos 6 caracteres.");
+    if (codigo === "auth/too-many-requests") throw new Error("Demasiados intentos. Espera unos minutos.");
     throw e;
   }
 }
