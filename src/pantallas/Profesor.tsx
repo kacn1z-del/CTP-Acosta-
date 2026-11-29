@@ -19,6 +19,7 @@ import Carcasa, { type ItemNav } from "../componentes/Carcasa";
 import Accesos, { type Acceso } from "../componentes/Accesos";
 import Carnet from "../componentes/Carnet";
 import FormAviso from "../componentes/FormAviso";
+import PasarLista from "../componentes/PasarLista";
 import Mensajes from "../componentes/Mensajes";
 import RecursosVista from "../componentes/RecursosVista";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
@@ -26,6 +27,7 @@ import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 type Vista =
   | "inicio"
   | "notas"
+  | "asistencia"
   | "evaluaciones"
   | "recursos"
   | "avisos"
@@ -38,6 +40,7 @@ const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "O
 
 const INICIO: ItemNav = { id: "inicio", etiqueta: "Inicio", icono: "fa-solid fa-house" };
 const NOTAS: ItemNav = { id: "notas", etiqueta: "Notas", icono: "fa-solid fa-chart-simple" };
+const ASISTENCIA: ItemNav = { id: "asistencia", etiqueta: "Asistencia", icono: "fa-regular fa-calendar-check" };
 const EVALUACIONES: ItemNav = {
   id: "evaluaciones",
   etiqueta: "Evaluaciones",
@@ -71,6 +74,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
 
   // Notas
   const [cursoSel, setCursoSel] = useState("");
+  const [cursoAsis, setCursoAsis] = useState("");
   const [estudiantes, setEstudiantes] = useState<Usuario[]>([]);
   const [notas, setNotas] = useState<Nota[]>([]);
   const [ediciones, setEdiciones] = useState<Record<string, string>>({});
@@ -88,6 +92,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
 
   // Recursos
   const [cursoRec, setCursoRec] = useState("");
+  const [archivoRec, setArchivoRec] = useState<File | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
   const [tituloRec, setTituloRec] = useState("");
   const [urlRec, setUrlRec] = useState("");
   const [descRec, setDescRec] = useState("");
@@ -234,31 +240,35 @@ export default function Profesor({ perfil, onSalir }: Props) {
     e.preventDefault();
     setErrorRec(null);
     setMensajeRec(null);
-    if (!cursoRec || !tituloRec.trim() || !urlRec.trim()) {
-      setErrorRec("Elige el curso y escribe el título y el enlace.");
+    if (!cursoRec || !tituloRec.trim() || (!urlRec.trim() && !archivoRec)) {
+      setErrorRec("Elige el curso, escribe el título y agrega un enlace o un archivo.");
       return;
     }
-    if (!/^https?:\/\//i.test(urlRec.trim())) {
+    if (!archivoRec && !/^https?:\/\//i.test(urlRec.trim())) {
       setErrorRec("El enlace debe empezar con http:// o https://");
       return;
     }
+    setSubiendo(true);
     try {
-      await crearRecurso(cursoRec, tituloRec, urlRec, descRec, perfil);
+      await crearRecurso(cursoRec, tituloRec, urlRec, descRec, perfil, archivoRec);
       setTituloRec("");
       setUrlRec("");
       setDescRec("");
+      setArchivoRec(null);
       setMensajeRec("Recurso publicado.");
       setRecursos(await obtenerRecursos());
     } catch (err) {
       console.error(err);
       setErrorRec(err instanceof Error ? err.message : "No se pudo publicar el recurso.");
+    } finally {
+      setSubiendo(false);
     }
   }
 
   async function quitarRecurso(r: Recurso) {
     if (!window.confirm(`¿Eliminar "${r.titulo}"?`)) return;
     try {
-      await eliminarRecurso(r.id);
+      await eliminarRecurso(r);
       setRecursos(await obtenerRecursos());
     } catch (err) {
       console.error(err);
@@ -271,12 +281,13 @@ export default function Profesor({ perfil, onSalir }: Props) {
   const misRecursos = recursos.filter((r) => r.publicadoPorUid === perfil.uid);
   const misAvisos = avisos.filter((a) => a.publicadoPor === perfil.nombre);
 
-  const pestanas = [INICIO, NOTAS, EVALUACIONES, RECURSOS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const pestanas = [INICIO, NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
   const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
-  const lateral = [NOTAS, EVALUACIONES, RECURSOS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
 
   const accesos: Acceso[] = [
     { ...NOTAS, categoria: "academico", favoritoPorDefecto: true },
+    { ...ASISTENCIA, categoria: "academico", favoritoPorDefecto: true },
     { ...EVALUACIONES, categoria: "academico", favoritoPorDefecto: true },
     { ...RECURSOS, categoria: "academico", favoritoPorDefecto: true },
     { ...AVISOS, categoria: "general", favoritoPorDefecto: true },
@@ -404,6 +415,27 @@ export default function Profesor({ perfil, onSalir }: Props) {
         </>
       )}
 
+      {/* ASISTENCIA */}
+      {vista === "asistencia" && !cargando && (
+        <>
+          <h2 className="ci-h">Asistencia</h2>
+          <label className="ci-campo" style={{ marginBottom: 14 }}>
+            <span>Curso</span>
+            <select className="ci-input" value={cursoAsis} onChange={(e) => setCursoAsis(e.target.value)}>
+              <option value="">Elige un curso</option>
+              {misCursos.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre} · {c.nivel}° {c.grupo}
+                </option>
+              ))}
+            </select>
+          </label>
+          {misCursos.find((c) => c.id === cursoAsis) && (
+            <PasarLista key={cursoAsis} curso={misCursos.find((c) => c.id === cursoAsis)!} />
+          )}
+        </>
+      )}
+
       {/* EVALUACIONES */}
       {vista === "evaluaciones" && !cargando && (
         <>
@@ -509,7 +541,15 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 <input className="ci-input" value={tituloRec} onChange={(e) => setTituloRec(e.target.value)} />
               </label>
               <label className="ci-campo">
-                <span>Enlace (Drive, YouTube, etc.)</span>
+                <span>Archivo (PDF, imagen, Word; máx. 10 MB)</span>
+                <input
+                  className="ci-input"
+                  type="file"
+                  onChange={(e) => setArchivoRec(e.target.files?.[0] ?? null)}
+                />
+              </label>
+              <label className="ci-campo">
+                <span>o Enlace (Drive, YouTube, etc.)</span>
                 <input
                   className="ci-input"
                   type="url"
@@ -525,8 +565,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
               </label>
               {mensajeRec && <p className="ci-ok">{mensajeRec}</p>}
               {errorRec && <p className="ci-error">{errorRec}</p>}
-              <button className="ci-btn bloque" type="submit">
-                Publicar recurso
+              <button className="ci-btn bloque" type="submit" disabled={subiendo}>
+                {subiendo ? "Subiendo..." : "Publicar recurso"}
               </button>
             </form>
           </section>
