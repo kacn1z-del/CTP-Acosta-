@@ -7,6 +7,8 @@ export type Preregistro = {
   nombre: string;
   rol: Rol;
   nivel?: Nivel;
+  grupo?: string;
+  encargadoCorreo?: string;
 };
 
 export async function obtenerPerfil(uid: string): Promise<Usuario | null> {
