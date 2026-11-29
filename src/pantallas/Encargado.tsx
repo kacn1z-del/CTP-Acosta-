@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import type { Aviso, Curso, Evaluacion, Nota, Usuario } from "../types";
+import type { Asistencia, Aviso, Curso, Evaluacion, Nota, Usuario } from "../types";
 import { obtenerAvisos, obtenerCursos } from "../lib/datos";
 import {
   construirEventos,
+  obtenerAsistenciaDeEstudiante,
   obtenerEvaluaciones,
   obtenerHijos,
   obtenerNotasDeCurso,
@@ -14,6 +15,8 @@ import Carcasa, { type ItemNav } from "../componentes/Carcasa";
 import Accesos, { type Acceso } from "../componentes/Accesos";
 import ListaNotas from "../componentes/Notas";
 import ListaEventos from "../componentes/Calendario";
+import AsistenciaVista from "../componentes/AsistenciaVista";
+import { useAvisosNuevos } from "../lib/novedades";
 import Mensajes from "../componentes/Mensajes";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 
@@ -36,6 +39,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [evaluaciones, setEvaluaciones] = useState<Evaluacion[]>([]);
   const [notasPorHijo, setNotasPorHijo] = useState<Record<string, Nota[]>>({});
+  const [asistenciaPorHijo, setAsistenciaPorHijo] = useState<Record<string, Asistencia[]>>({});
   const [hijoSel, setHijoSel] = useState<string>("");
   const [noLeidos, setNoLeidos] = useState(0);
   const [cargando, setCargando] = useState(true);
@@ -65,6 +69,19 @@ export default function Encargado({ perfil, onSalir }: Props) {
           })
         );
         if (!cancelado) setNotasPorHijo(mapa);
+
+        const asis: Record<string, Asistencia[]> = {};
+        await Promise.all(
+          h.map(async (hijo) => {
+            try {
+              asis[hijo.uid] = await obtenerAsistenciaDeEstudiante(hijo.uid);
+            } catch (e) {
+              console.error(e);
+              asis[hijo.uid] = [];
+            }
+          })
+        );
+        if (!cancelado) setAsistenciaPorHijo(asis);
       } catch (e) {
         console.error(e);
         if (!cancelado) setError("No se pudieron cargar los datos de tus hijos.");
@@ -90,14 +107,24 @@ export default function Encargado({ perfil, onSalir }: Props) {
   );
   eventos.sort((a, b) => a.ev.fechaAplicacion.localeCompare(b.ev.fechaAplicacion));
 
-  const pestanas = [INICIO, HIJOS, RESUMEN, CALENDARIO, AVISOS, { ...MENSAJES, contador: noLeidos }];
-  const inferior = [HIJOS, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
-  const lateral = [HIJOS, RESUMEN, CALENDARIO, AVISOS, { ...MENSAJES, contador: noLeidos }];
+  const avisosHijos = avisos.filter(
+    (a) => !a.niveles || a.niveles.length === 0 || hijos.some((h) => h.nivel && a.niveles.includes(h.nivel))
+  );
+  const { nuevos, marcarVistos } = useAvisosNuevos(perfil.uid, avisosHijos, !cargando);
+  useEffect(() => {
+    if (vista === "avisos" || vista === "publicacion") marcarVistos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vista]);
+  const AVISOS_N = { ...AVISOS, contador: nuevos };
+
+  const pestanas = [INICIO, HIJOS, RESUMEN, CALENDARIO, AVISOS_N, { ...MENSAJES, contador: noLeidos }];
+  const inferior = [HIJOS, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS_N];
+  const lateral = [HIJOS, RESUMEN, CALENDARIO, AVISOS_N, { ...MENSAJES, contador: noLeidos }];
   const accesos: Acceso[] = [
     { ...HIJOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RESUMEN, categoria: "academico", favoritoPorDefecto: true },
     { ...CALENDARIO, categoria: "academico", favoritoPorDefecto: true },
-    { ...AVISOS, categoria: "general", favoritoPorDefecto: true },
+    { ...AVISOS_N, categoria: "general", favoritoPorDefecto: true },
     { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
   ];
 
@@ -106,10 +133,6 @@ export default function Encargado({ perfil, onSalir }: Props) {
     setVista("publicacion");
     window.scrollTo({ top: 0 });
   }
-
-  const avisosHijos = avisos.filter(
-    (a) => !a.niveles || a.niveles.length === 0 || hijos.some((h) => h.nivel && a.niveles.includes(h.nivel))
-  );
 
   return (
     <Carcasa
@@ -172,6 +195,10 @@ export default function Encargado({ perfil, onSalir }: Props) {
                 const r = resumenNotas(cursosDe(hijo), notasPorHijo[hijo.uid] ?? []);
                 return <ListaNotas filas={r.filas} promedioGeneral={r.promedioGeneral} />;
               })()}
+              <h2 className="ci-h" style={{ marginTop: 22 }}>
+                Asistencia
+              </h2>
+              <AsistenciaVista registros={asistenciaPorHijo[hijo.uid] ?? []} cursos={cursos} />
             </>
           )}
         </>
