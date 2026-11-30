@@ -112,7 +112,7 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                 {enviando ? t("Entrando...") : t("¡Vamos!")}
               </button>
             </form>
-            {error && <p className="lg-error">{error}</p>}
+            {error && <p className="lg-error" role="alert">{error}</p>}
 
             <div className="lg-card-footer">
               <div className="lg-social" aria-label="Redes sociales">
