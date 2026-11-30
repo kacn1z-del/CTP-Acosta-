@@ -1,4 +1,6 @@
 import type { Asistencia, Curso, EstadoAsistencia } from "../types";
+import BotonBRF from "./BotonBRF";
+import { textoAsistencia } from "../lib/textoBraille";
 import { useIdioma } from "../lib/idiomas";
 
 export const ETIQUETA_ESTADO: Record<EstadoAsistencia, string> = {
@@ -54,6 +56,7 @@ export default function AsistenciaVista({ registros, cursos }: Props) {
           </div>
         );
       })}
+      <BotonBRF texto={textoAsistencia(registros, cursos)} nombre="asistencia.brf" />
     </>
   );
 }
