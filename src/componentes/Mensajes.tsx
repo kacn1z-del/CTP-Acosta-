@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Mensaje, Usuario } from "../types";
 import { useIdioma } from "../lib/idiomas";
+import AccionesAccesibles from "./AccionesAccesibles";
 import {
   enviarMensaje,
   marcarLeido,
@@ -139,6 +140,7 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
             </span>
           </div>
           <p className="cuerpo">{abierto.texto}</p>
+          <AccionesAccesibles texto={`${abierto.asunto}. ${abierto.texto}`} nombreArchivo="mensaje.brf" />
           {!esMio && (
             <button
               className="ci-btn"
