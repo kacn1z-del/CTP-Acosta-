@@ -1540,3 +1540,42 @@ textarea.ci-input {
   display: inline-block;
   text-decoration: none;
 }
+
+/* ===== Adjuntos en mensajes ===== */
+.ci-adjuntar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ci-adjuntar label {
+  cursor: pointer;
+}
+.ci-adjunto-sel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5fa;
+  border-radius: 12px;
+  padding: 6px 10px;
+}
+.ci-adjunto-sel span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ci-adjuntos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ci-adjuntos img {
+  max-width: 100%;
+  border-radius: 14px;
+  border: 1.5px solid #dbe6f3;
+}
+.ci-adjuntos a.ci-btn-sec {
+  text-decoration: none;
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
