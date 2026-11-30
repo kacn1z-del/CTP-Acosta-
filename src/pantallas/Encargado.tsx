@@ -137,7 +137,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
   return (
     <Carcasa
       perfil={perfil}
-      textoBanner="Bienvenido a Campus CTP Acosta. Aquí puedes seguir las notas, evaluaciones y avisos de tus hijos."
+      textoBanner="Bienvenido a CTP Acosta. Aquí puedes seguir las notas, evaluaciones y avisos de tus hijos."
       botonBanner={{ etiqueta: "Ver resumen familiar", destino: "resumen" }}
       pestanas={pestanas}
       inferior={inferior}
