@@ -12,27 +12,18 @@ type Props = {
 const SLIDES = [
   {
     imagen: "/img/s5.png",
-    titulo: "Facilita los pagos desde cualquier lugar",
-    texto:
-      "Con el pago en línea, padres y estudiantes pueden pagar de forma segura, rápida y sin filas.",
-    enlace: "https://hola.cloudcampuspro.com/pay",
-    boton: "¡Más información!",
+    titulo: "Consulta tus notas y asistencia desde cualquier lugar",
+    texto: "Revisa calificaciones, evaluaciones, horarios y asistencia en un solo sitio.",
   },
   {
     imagen: "/img/s4.png",
-    titulo: "¿Ya conectaste tus herramientas favoritas?",
-    texto:
-      "Integra CTP Acosta con otras plataformas educativas y administrativas que ya usas.",
-    enlace: "https://hola.cloudcampuspro.com/integraciones",
-    boton: "Consulta las opciones disponibles",
+    titulo: "Sigue la ruta de tu bus",
+    texto: "Mira en el mapa dónde va el bus del colegio, con el nombre del chofer, la placa y la empresa.",
   },
   {
     imagen: "/img/s6.png",
-    titulo: "Comunicación efectiva con tu comunidad educativa",
-    texto:
-      "Activa el chat y mantén a estudiantes, docentes y padres siempre informados en tiempo real.",
-    enlace: "https://hola.cloudcampuspro.com/chat",
-    boton: "Solicita la activación",
+    titulo: "Comunicación con tu comunidad educativa",
+    texto: "Recibe avisos y mensajes de docentes y administración, y escúchalos o conviértelos a braille.",
   },
 ];
 
@@ -115,19 +106,39 @@ export default function Login({ onEntrar, enviando, error }: Props) {
             {error && <p className="lg-error" role="alert">{error}</p>}
 
             <div className="lg-card-footer">
-              <div className="lg-social" aria-label="Redes sociales">
-                <a href="https://hola.cloudcampuspro.com/"><i className="fa-solid fa-globe" /></a>
-                <a href="https://api.whatsapp.com/send/?phone=50671734366"><i className="fa-brands fa-whatsapp" /></a>
-                <a href="https://www.facebook.com/cloudcampuspro"><i className="fa-brands fa-facebook-f" /></a>
-                <a href="https://www.instagram.com/cloudcampuspro/"><i className="fa-brands fa-instagram" /></a>
-                <a href="https://www.youtube.com/@cloudcampuspro3564"><i className="fa-brands fa-youtube" /></a>
-                <a href="https://www.linkedin.com/company/cloudcampuspro/mycompany/"><i className="fa-brands fa-linkedin-in" /></a>
+              <div className="lg-social" aria-label={t("Contacto y redes sociales")}>
+                <a href="http://ctpdecosta.com" target="_blank" rel="noopener noreferrer" aria-label={t("Sitio web")}>
+                  <i className="fa-solid fa-globe" />
+                </a>
+                <a href="mailto:ctp.deacosta@mep.go.cr" aria-label={t("Correo electrónico")}>
+                  <i className="fa-solid fa-envelope" />
+                </a>
+                <a
+                  href="https://www.facebook.com/share/19xMnGBrwk/?mibextid=wwXIfr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                >
+                  <i className="fa-brands fa-facebook-f" />
+                </a>
+                <a
+                  href="https://www.instagram.com/ctpacosta"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                >
+                  <i className="fa-brands fa-instagram" />
+                </a>
               </div>
               <div className="lg-links">
-                <a href="https://cloudcampuspro.com/home/terminos/index.html">Términos y Condiciones</a> ·
-                <a href="https://cloudcampuspro.com/home/privacidad.html">Política de Privacidad</a>
+                <a href="tel:+50624102434">
+                  <i className="fa-solid fa-phone" /> +506 2410 2434
+                </a>
               </div>
-              <div className="lg-year">Derechos Reservados 2025</div>
+              <div className="lg-links">
+                <a href="mailto:ctp.deacosta@mep.go.cr">ctp.deacosta@mep.go.cr</a>
+              </div>
+              <div className="lg-year">Colegio Técnico Profesional de Acosta</div>
             </div>
           </div>
         </section>
@@ -144,7 +155,6 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                 <div className="lg-slide-caption">
                   <h3>{t(s.titulo)}</h3>
                   <p>{t(s.texto)}</p>
-                  <a href={s.enlace} className="lg-cta">{t(s.boton)}</a>
                 </div>
               </div>
             ))}
