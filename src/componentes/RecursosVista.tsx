@@ -1,4 +1,5 @@
 import type { Curso, Recurso } from "../types";
+import { useIdioma } from "../lib/idiomas";
 
 type Props = {
   recursos: Recurso[];
@@ -13,8 +14,9 @@ function fechaCorta(fecha: string): string {
 }
 
 export default function RecursosVista({ recursos, cursos, onEliminar }: Props) {
+  const { t } = useIdioma();
   if (recursos.length === 0) {
-    return <p className="ci-vacio">Aún no hay recursos publicados.</p>;
+    return <p className="ci-vacio">{t("Aún no hay recursos publicados.")}</p>;
   }
 
   const idsConRecursos = Array.from(new Set(recursos.map((r) => r.cursoId)));
