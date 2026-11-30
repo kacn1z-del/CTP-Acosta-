@@ -4,6 +4,8 @@ import type { Rol, Usuario } from "../types";
 
 const ETIQUETA_ROL: Record<Rol, string> = {
   estudiante: "Estudiante",
+  encargado: "Encargado",
+  chofer: "Chofer",
   profesor: "Docente",
   administrativo: "Administrativo",
 };
