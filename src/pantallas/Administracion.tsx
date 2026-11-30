@@ -229,7 +229,7 @@ export default function Administracion({ perfil, onSalir }: Props) {
   return (
     <Carcasa
       perfil={perfil}
-      textoBanner="Panel de administración de Campus CTP Acosta. Registra personas, crea cursos, ingresa notas y publica avisos."
+      textoBanner="Panel de administración de CTP Acosta. Registra personas, crea cursos, ingresa notas y publica avisos."
       pestanas={MENU}
       inferior={MENU}
       lateral={MENU}
