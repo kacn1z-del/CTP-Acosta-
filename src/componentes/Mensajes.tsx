@@ -158,6 +158,8 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
                   <a key={a.ruta} href={a.url} target="_blank" rel="noopener noreferrer">
                     <img src={a.url} alt={a.nombre} loading="lazy" />
                   </a>
+                ) : a.tipo.startsWith("video/") ? (
+                  <video key={a.ruta} src={a.url} controls preload="metadata" aria-label={a.nombre} />
                 ) : (
                   <a key={a.ruta} className="ci-btn-sec" href={a.url} target="_blank" rel="noopener noreferrer">
                     <i className="fa-solid fa-file-arrow-down" /> {a.nombre}
@@ -294,35 +296,33 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
               />
             </label>
             <div className="ci-adjuntar">
-              <label className="ci-btn-sec">
-                <i className="fa-regular fa-image" /> {t("Foto de la fototeca")}
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  hidden
-                  onChange={(e) => {
-                    agregarArchivos(e.target.files);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-              <label className="ci-btn-sec">
-                <i className="fa-solid fa-paperclip" /> {t("Archivo")}
-                <input
-                  type="file"
-                  multiple
-                  hidden
-                  onChange={(e) => {
-                    agregarArchivos(e.target.files);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
+              {[
+                { clave: "archivo", icono: "fa-solid fa-paperclip", texto: "Adjuntar archivo", accept: undefined, capture: undefined },
+                { clave: "fototeca", icono: "fa-regular fa-image", texto: "Fototeca", accept: "image/*,video/*", capture: undefined },
+                { clave: "camara", icono: "fa-solid fa-camera", texto: "Tomar foto o grabar video", accept: "image/*,video/*", capture: "environment" as const },
+              ].map((o) => (
+                <label className="ci-btn-sec" key={o.clave}>
+                  <i className={o.icono} /> {t(o.texto)}
+                  <input
+                    type="file"
+                    accept={o.accept}
+                    capture={o.capture}
+                    multiple={o.clave !== "camara"}
+                    hidden
+                    onChange={(e) => {
+                      agregarArchivos(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              ))}
             </div>
+            <p className="ci-cuenta">
+              {t("En el iPhone, «Adjuntar archivo» también ofrece «Escanear documento». Para escribir con la cámara, toca el cuadro del mensaje y elige «Escanear texto».")}
+            </p>
             {archivos.map((a, i) => (
               <div className="ci-adjunto-sel" key={`${a.name}-${i}`}>
-                <i className={a.type.startsWith("image/") ? "fa-regular fa-image" : "fa-regular fa-file"} />
+                <i className={a.type.startsWith("image/") ? "fa-regular fa-image" : a.type.startsWith("video/") ? "fa-solid fa-film" : "fa-regular fa-file"} />
                 <span>{a.name}</span>
                 <button
                   type="button"
