@@ -180,7 +180,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
       onSalir={onSalir}
     >
       {cargando && <p className="ci-vacio">{t("Cargando tus datos...")}</p>}
-      {error && <p className="ci-error">{error}</p>}
+      {error && <p className="ci-error" role="alert">{error}</p>}
 
       {/* INICIO */}
       {vista === "inicio" && (
