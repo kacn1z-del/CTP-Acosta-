@@ -1,4 +1,5 @@
 import type { Aviso } from "../types";
+import { useIdioma } from "../lib/idiomas";
 
 // "2026-11-06" -> "06/11"
 export function fechaCorta(fecha: string): string {
@@ -19,8 +20,9 @@ type TarjetaProps = {
 };
 
 export function TarjetaAviso({ aviso, onAbrir, mostrarNiveles }: TarjetaProps) {
+  const { t } = useIdioma();
   const niveles =
-    aviso.niveles.length === 0 ? "Todos los niveles" : aviso.niveles.map((n) => `${n}°`).join(", ");
+    aviso.niveles.length === 0 ? t("Todos los niveles") : aviso.niveles.map((n) => `${n}°`).join(", ");
   return (
     <div
       className="ci-pub"
@@ -50,12 +52,13 @@ type DetalleProps = {
 };
 
 export function DetalleAviso({ aviso, onVolver }: DetalleProps) {
+  const { t } = useIdioma();
   const niveles =
-    aviso.niveles.length === 0 ? "Todos los niveles" : aviso.niveles.map((n) => `${n}°`).join(", ");
+    aviso.niveles.length === 0 ? t("Todos los niveles") : aviso.niveles.map((n) => `${n}°`).join(", ");
   return (
     <>
       <button className="ci-volver" onClick={onVolver}>
-        <i className="fa-solid fa-arrow-left" /> Volver
+        <i className="fa-solid fa-arrow-left" /> {t("Volver")}
       </button>
       <article className="ci-card ci-detalle">
         <h2>{aviso.titulo}</h2>
