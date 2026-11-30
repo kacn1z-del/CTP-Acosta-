@@ -316,7 +316,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
       onSalir={onSalir}
     >
       {cargando && <p className="ci-vacio">{t("Cargando tus datos...")}</p>}
-      {error && <p className="ci-error">{error}</p>}
+      {error && <p className="ci-error" role="alert">{error}</p>}
 
       {/* INICIO */}
       {vista === "inicio" && !cargando && (
@@ -377,8 +377,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
           </label>
 
           {cargandoNotas && <p className="ci-vacio">{t("Cargando estudiantes...")}</p>}
-          {errorNotas && <p className="ci-error">{errorNotas}</p>}
-          {mensajeNotas && <p className="ci-ok">{mensajeNotas}</p>}
+          {errorNotas && <p className="ci-error" role="alert">{errorNotas}</p>}
+          {mensajeNotas && <p className="ci-ok" role="status">{mensajeNotas}</p>}
 
           {cursoActual && !cargandoNotas && estudiantes.length === 0 && !errorNotas && (
             <p className="ci-vacio">{t("No hay estudiantes registrados para este curso.")}</p>
@@ -474,8 +474,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
                   onChange={(e) => setFechaEval(e.target.value)}
                 />
               </label>
-              {mensajeEval && <p className="ci-ok">{mensajeEval}</p>}
-              {errorEval && <p className="ci-error">{errorEval}</p>}
+              {mensajeEval && <p className="ci-ok" role="status">{mensajeEval}</p>}
+              {errorEval && <p className="ci-error" role="alert">{errorEval}</p>}
               <button className="ci-btn bloque" type="submit">
                 {t("Guardar evaluación")}
               </button>
@@ -565,8 +565,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 <span>{t("Descripción (opcional)")}</span>
                 <input className="ci-input" value={descRec} onChange={(e) => setDescRec(e.target.value)} />
               </label>
-              {mensajeRec && <p className="ci-ok">{mensajeRec}</p>}
-              {errorRec && <p className="ci-error">{errorRec}</p>}
+              {mensajeRec && <p className="ci-ok" role="status">{mensajeRec}</p>}
+              {errorRec && <p className="ci-error" role="alert">{errorRec}</p>}
               <button className="ci-btn bloque" type="submit" disabled={subiendo}>
                 {subiendo ? t("Subiendo...") : t("Publicar recurso")}
               </button>
