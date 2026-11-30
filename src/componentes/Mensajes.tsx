@@ -7,8 +7,7 @@ import {
   marcarLeido,
   obtenerDestinatarios,
   obtenerEnviados,
-  obtenerRecibidos,
-} from "../lib/campus";
+  obtenerRecibidos, MAX_ADJUNTOS } from "../lib/campus";
 
 type Pestana = "recibidos" | "enviados" | "nuevo";
 
@@ -43,6 +42,7 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
   const [paraUid, setParaUid] = useState("");
   const [asunto, setAsunto] = useState("");
   const [texto, setTexto] = useState("");
+  const [archivos, setArchivos] = useState<File[]>([]);
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
 
@@ -90,6 +90,16 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
     }
   }
 
+  function agregarArchivos(lista: FileList | null) {
+    if (!lista) return;
+    setError(null);
+    const nuevos = [...archivos, ...Array.from(lista)];
+    if (nuevos.length > MAX_ADJUNTOS) {
+      setError(`Puedes adjuntar hasta ${MAX_ADJUNTOS} archivos por mensaje.`);
+    }
+    setArchivos(nuevos.slice(0, MAX_ADJUNTOS));
+  }
+
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -105,7 +115,8 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
     }
     setEnviando(true);
     try {
-      await enviarMensaje(perfil, para, asunto, texto);
+      await enviarMensaje(perfil, para, asunto, texto, archivos);
+      setArchivos([]);
       setAsunto("");
       setTexto("");
       setParaUid("");
@@ -140,6 +151,21 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
             </span>
           </div>
           <p className="cuerpo">{abierto.texto}</p>
+          {abierto.adjuntos && abierto.adjuntos.length > 0 && (
+            <div className="ci-adjuntos">
+              {abierto.adjuntos.map((a) =>
+                a.tipo.startsWith("image/") ? (
+                  <a key={a.ruta} href={a.url} target="_blank" rel="noopener noreferrer">
+                    <img src={a.url} alt={a.nombre} loading="lazy" />
+                  </a>
+                ) : (
+                  <a key={a.ruta} className="ci-btn-sec" href={a.url} target="_blank" rel="noopener noreferrer">
+                    <i className="fa-solid fa-file-arrow-down" /> {a.nombre}
+                  </a>
+                )
+              )}
+            </div>
+          )}
           <AccionesAccesibles texto={`${abierto.asunto}. ${abierto.texto}`} nombreArchivo="mensaje.brf" />
           {!esMio && (
             <button
@@ -226,7 +252,12 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
                 <div className="tit" style={{ textTransform: "none" }}>
                   {m.asunto}
                 </div>
-                <div className="aut">{pestana === "recibidos" ? m.deNombre : `Para: ${m.paraNombre}`}</div>
+                <div className="aut">
+                  {pestana === "recibidos" ? m.deNombre : `Para: ${m.paraNombre}`}
+                  {m.adjuntos && m.adjuntos.length > 0 && (
+                    <i className="fa-solid fa-paperclip" style={{ marginLeft: 8 }} aria-label={t("Tiene archivos adjuntos")} />
+                  )}
+                </div>
                 <div className="pre">{m.texto}</div>
               </div>
               <div className="fec">{fechaCorta(m.fecha)}</div>
@@ -262,6 +293,47 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
                 onChange={(e) => setTexto(e.target.value)}
               />
             </label>
+            <div className="ci-adjuntar">
+              <label className="ci-btn-sec">
+                <i className="fa-regular fa-image" /> {t("Foto de la fototeca")}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  onChange={(e) => {
+                    agregarArchivos(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <label className="ci-btn-sec">
+                <i className="fa-solid fa-paperclip" /> {t("Archivo")}
+                <input
+                  type="file"
+                  multiple
+                  hidden
+                  onChange={(e) => {
+                    agregarArchivos(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+            {archivos.map((a, i) => (
+              <div className="ci-adjunto-sel" key={`${a.name}-${i}`}>
+                <i className={a.type.startsWith("image/") ? "fa-regular fa-image" : "fa-regular fa-file"} />
+                <span>{a.name}</span>
+                <button
+                  type="button"
+                  className="ci-icon-btn"
+                  aria-label={`${t("Quitar")} ${a.name}`}
+                  onClick={() => setArchivos((l) => l.filter((_, j) => j !== i))}
+                >
+                  <i className="fa-solid fa-xmark" />
+                </button>
+              </div>
+            ))}
             <button className="ci-btn bloque" type="submit" disabled={enviando}>
               {enviando ? t("Enviando...") : t("Enviar")}
             </button>
