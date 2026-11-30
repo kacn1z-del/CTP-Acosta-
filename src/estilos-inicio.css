@@ -1503,3 +1503,11 @@ textarea.ci-input {
   text-decoration: none;
   display: inline-block;
 }
+
+.ci-modal .ci-fila-trad {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ci-modal .ci-cuenta {
+  line-height: 1.4;
+}
