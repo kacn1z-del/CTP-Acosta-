@@ -10,6 +10,7 @@ type DatosPreregistro = {
   nivel?: Nivel;
   grupo?: string;
   encargadoCorreo?: string;
+  rutaId?: string;
 };
 
 export async function guardarPreregistro(
@@ -18,13 +19,15 @@ export async function guardarPreregistro(
   rol: Rol,
   nivel?: Nivel,
   grupo?: string,
-  encargadoCorreo?: string
+  encargadoCorreo?: string,
+  rutaId?: string
 ) {
   const id = correo.trim().toLowerCase();
   const datos: DatosPreregistro = { nombre: nombre.trim(), rol };
   if (nivel !== undefined) datos.nivel = nivel;
   if (grupo && grupo.trim()) datos.grupo = grupo.trim();
   if (encargadoCorreo && encargadoCorreo.trim()) datos.encargadoCorreo = encargadoCorreo.trim().toLowerCase();
+  if (rutaId) datos.rutaId = rutaId;
   await setDoc(doc(db, "preregistros", id), datos);
 }
 
@@ -63,6 +66,7 @@ export async function activarPreregistro(user: User, pre: Preregistro) {
     nivel?: Nivel;
     grupo?: string;
     encargadoCorreo?: string;
+    rutaId?: string;
   } = {
     nombre: pre.nombre || user.displayName || "Usuario",
     correo: (user.email ?? "").toLowerCase(),
@@ -71,5 +75,6 @@ export async function activarPreregistro(user: User, pre: Preregistro) {
   if (pre.nivel !== undefined) datos.nivel = pre.nivel;
   if (pre.grupo) datos.grupo = pre.grupo;
   if (pre.encargadoCorreo) datos.encargadoCorreo = pre.encargadoCorreo;
+  if (pre.rutaId) datos.rutaId = pre.rutaId;
   await setDoc(doc(db, "usuarios", user.uid), datos);
 }
