@@ -1637,3 +1637,15 @@ textarea.ci-input {
 .ci-saltar:focus {
   top: 12px;
 }
+
+.ci-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+  font-weight: 700;
+}
+.ci-check input {
+  width: 22px;
+  height: 22px;
+}
