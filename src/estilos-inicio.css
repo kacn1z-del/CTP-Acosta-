@@ -1511,3 +1511,32 @@ textarea.ci-input {
 .ci-modal .ci-cuenta {
   line-height: 1.4;
 }
+
+.ci-ayuda-lector {
+  margin: 12px 0;
+}
+.ci-ayuda-panel {
+  margin-top: 10px;
+  background: #f1f5fa;
+  border: 1.5px solid #dbe6f3;
+  border-radius: 14px;
+  padding: 12px 14px;
+  line-height: 1.45;
+}
+.ci-ayuda-panel h4 {
+  margin: 10px 0 4px;
+}
+.ci-ayuda-panel p {
+  margin: 0 0 8px;
+}
+.ci-ayuda-panel ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+.ci-ayuda-panel li {
+  margin-bottom: 6px;
+}
+.ci-ayuda-panel a.ci-btn-sec {
+  display: inline-block;
+  text-decoration: none;
+}
