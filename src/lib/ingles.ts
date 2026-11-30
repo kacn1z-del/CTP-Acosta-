@@ -255,4 +255,7 @@ export const INGLES: Record<string, string> = {
   "Escanear texto": "Scan text",
   "Escanear documento": "Scan document",
   "Para escanear texto con la cámara: toca el cuadro del mensaje, mantén presionado y elige «Escanear texto» (iPhone).": "To scan text with the camera: tap the message box, press and hold, and choose “Scan Text” (iPhone).",
+  "Menú": "Menu",
+  "Mostrar u ocultar contraseña": "Show or hide password",
+  "Saltar al contenido": "Skip to content",
 };
