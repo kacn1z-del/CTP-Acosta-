@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Mensaje, Usuario } from "../types";
+import { useIdioma } from "../lib/idiomas";
 import {
   enviarMensaje,
   marcarLeido,
@@ -29,6 +30,7 @@ function fechaCompleta(iso: string): string {
 }
 
 export default function Mensajes({ perfil, onNoLeidos }: Props) {
+  const { t } = useIdioma();
   const [pestana, setPestana] = useState<Pestana>("recibidos");
   const [recibidos, setRecibidos] = useState<Mensaje[]>([]);
   const [enviados, setEnviados] = useState<Mensaje[]>([]);
@@ -168,19 +170,19 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
 
   return (
     <>
-      <h2 className="ci-h">Mensajes</h2>
+      <h2 className="ci-h">{t("Mensajes")}</h2>
       <div className="ci-chips" style={{ marginTop: 0 }}>
         <button
           className={`ci-chip${pestana === "recibidos" ? " activa" : ""}`}
           onClick={() => setPestana("recibidos")}
         >
-          Recibidos{noLeidos > 0 ? ` (${noLeidos})` : ""}
+          {t("Recibidos")}{noLeidos > 0 ? ` (${noLeidos})` : ""}
         </button>
         <button
           className={`ci-chip${pestana === "enviados" ? " activa" : ""}`}
           onClick={() => setPestana("enviados")}
         >
-          Enviados
+          {t("Enviados")}
         </button>
         <button
           className={`ci-chip${pestana === "nuevo" ? " activa" : ""}`}
@@ -189,16 +191,16 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
             setPestana("nuevo");
           }}
         >
-          Redactar
+          {t("Redactar")}
         </button>
       </div>
 
       {error && <p className="ci-error">{error}</p>}
       {mensaje && <p className="ci-ok">{mensaje}</p>}
-      {cargando && <p className="ci-vacio">Cargando mensajes...</p>}
+      {cargando && <p className="ci-vacio">{t("Cargando mensajes...")}</p>}
 
       {pestana !== "nuevo" && !cargando && lista.length === 0 && (
-        <p className="ci-vacio">{pestana === "recibidos" ? "No tienes mensajes." : "Aún no has enviado mensajes."}</p>
+        <p className="ci-vacio">{pestana === "recibidos" ? t("No tienes mensajes.") : t("Aún no has enviado mensajes.")}</p>
       )}
 
       {pestana !== "nuevo" &&
@@ -234,23 +236,23 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
         <section className="ci-card">
           <form className="ci-form" onSubmit={enviar}>
             <label className="ci-campo">
-              <span>Para</span>
+              <span>{t("Para")}</span>
               <select className="ci-input" value={paraUid} onChange={(e) => setParaUid(e.target.value)}>
-                <option value="">Elige a quién escribir</option>
+                <option value="">{t("Elige a quién escribir")}</option>
                 {destinatarios.map((d) => (
                   <option key={d.uid} value={d.uid}>
                     {d.nombre}
-                    {d.rol === "profesor" ? " · Docente" : d.rol === "administrativo" ? " · Administración" : ""}
+                    {d.rol === "profesor" ? ` · ${t("Docente")}` : d.rol === "administrativo" ? ` · ${t("Administración")}` : ""}
                   </option>
                 ))}
               </select>
             </label>
             <label className="ci-campo">
-              <span>Asunto</span>
+              <span>{t("Asunto")}</span>
               <input className="ci-input" value={asunto} onChange={(e) => setAsunto(e.target.value)} />
             </label>
             <label className="ci-campo">
-              <span>Mensaje</span>
+              <span>{t("Mensaje")}</span>
               <textarea
                 className="ci-input"
                 rows={6}
@@ -259,7 +261,7 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
               />
             </label>
             <button className="ci-btn bloque" type="submit" disabled={enviando}>
-              {enviando ? "Enviando..." : "Enviar"}
+              {enviando ? t("Enviando...") : t("Enviar")}
             </button>
           </form>
         </section>
