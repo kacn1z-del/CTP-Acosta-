@@ -21,7 +21,6 @@ function TituloAnimado() {
               {letra}
             </span>
           ))}
-          {" "}
         </span>
       ))}
     </h1>
