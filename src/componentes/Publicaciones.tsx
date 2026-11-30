@@ -1,5 +1,6 @@
 import type { Aviso } from "../types";
 import { useIdioma } from "../lib/idiomas";
+import AccionesAccesibles from "./AccionesAccesibles";
 
 // "2026-11-06" -> "06/11"
 export function fechaCorta(fecha: string): string {
@@ -74,6 +75,7 @@ export function DetalleAviso({ aviso, onVolver }: DetalleProps) {
           </span>
         </div>
         <p className="cuerpo">{aviso.texto}</p>
+        <AccionesAccesibles texto={`${aviso.titulo}. ${aviso.texto}`} />
       </article>
     </>
   );
