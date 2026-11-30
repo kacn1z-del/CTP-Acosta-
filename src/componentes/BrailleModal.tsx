@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
-import { aBRF, aBraille } from "../lib/braille";
+import { aBraille, descargarBRF } from "../lib/braille";
 import { useIdioma } from "../lib/idiomas";
 
-export default function BrailleModal({ onCerrar }: { onCerrar: () => void }) {
+export default function BrailleModal({
+  onCerrar,
+  textoInicial = "",
+}: {
+  onCerrar: () => void;
+  textoInicial?: string;
+}) {
   const { t } = useIdioma();
-  const [texto, setTexto] = useState("");
+  const [texto, setTexto] = useState(textoInicial);
   const [copiado, setCopiado] = useState(false);
   const braille = aBraille(texto);
 
@@ -27,13 +33,7 @@ export default function BrailleModal({ onCerrar }: { onCerrar: () => void }) {
   }
 
   function descargar() {
-    const blob = new Blob([aBRF(braille)], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "texto.brf";
-    a.click();
-    URL.revokeObjectURL(url);
+    descargarBRF(braille);
   }
 
   return (
