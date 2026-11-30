@@ -114,3 +114,14 @@ export function aBRF(brailleUnicode: string, columnas = 40, lineasPorPagina = 25
   }
   return paginas.join("\r\n\f");
 }
+
+// Descarga el texto en braille como archivo .brf para imprimir en una impresora braille.
+export function descargarBRF(brailleUnicode: string, nombre = "texto.brf") {
+  const blob = new Blob([aBRF(brailleUnicode)], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombre;
+  a.click();
+  URL.revokeObjectURL(url);
+}
