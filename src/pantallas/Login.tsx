@@ -70,6 +70,7 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                     type="email"
                     autoComplete="username"
                     autoCapitalize="none"
+                    aria-label={t("Usuario o Correo electrónico")}
                     placeholder={t("Usuario o correo")}
                     value={usuario}
                     onChange={(e) => setUsuario(e.target.value)}
@@ -84,6 +85,7 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                   <input
                     type={verClave ? "text" : "password"}
                     autoComplete="current-password"
+                    aria-label={t("Contraseña")}
                     placeholder="******"
                     value={clave}
                     onChange={(e) => setClave(e.target.value)}
@@ -92,7 +94,8 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                   <button
                     type="button"
                     className="rgt"
-                    aria-label="Mostrar u ocultar contraseña"
+                    aria-label={t("Mostrar u ocultar contraseña")}
+                    aria-pressed={verClave}
                     onClick={() => setVerClave((v) => !v)}
                   >
                     <i className={verClave ? "fa-solid fa-eye-slash" : "fa-solid fa-eye"} />
