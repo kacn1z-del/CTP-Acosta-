@@ -1,5 +1,6 @@
 import type { Evento } from "../lib/campus";
 import { parsearFechaISO } from "../lib/evaluaciones";
+import { useIdioma } from "../lib/idiomas";
 
 const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
@@ -25,6 +26,7 @@ function tarjeta(x: Evento) {
 }
 
 export default function ListaEventos({ eventos }: { eventos: Evento[] }) {
+  const { t } = useIdioma();
   const ordenados = eventos
     .slice()
     .sort((a, b) => (a.ev.fechaAplicacion < b.ev.fechaAplicacion ? -1 : 1));
@@ -33,11 +35,11 @@ export default function ListaEventos({ eventos }: { eventos: Evento[] }) {
 
   return (
     <>
-      {eventos.length === 0 && <p className="ci-vacio">No hay evaluaciones programadas.</p>}
+      {eventos.length === 0 && <p className="ci-vacio">{t("No hay evaluaciones programadas.")}</p>}
       {proximos.length > 0 && (
         <>
           <div className="ci-h-fila" style={{ marginTop: 0 }}>
-            <h3>Próximas</h3>
+            <h3>{t("Próximas")}</h3>
           </div>
           {proximos.map(tarjeta)}
         </>
@@ -45,7 +47,7 @@ export default function ListaEventos({ eventos }: { eventos: Evento[] }) {
       {pasados.length > 0 && (
         <>
           <div className="ci-h-fila">
-            <h3>Anteriores</h3>
+            <h3>{t("Anteriores")}</h3>
           </div>
           {pasados.map(tarjeta)}
         </>
