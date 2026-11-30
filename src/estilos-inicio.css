@@ -1410,3 +1410,28 @@ textarea.ci-input {
   flex: 1;
   min-width: 0;
 }
+
+/* ===== Accesibilidad y braille ===== */
+.ci button:focus-visible,
+.ci [role="button"]:focus-visible,
+.ci input:focus-visible,
+.ci select:focus-visible,
+.ci textarea:focus-visible,
+.ci a:focus-visible,
+.sel-idioma select:focus-visible {
+  outline: 3px solid #0a66d4;
+  outline-offset: 2px;
+}
+.ci-braille {
+  font-size: 1.6rem;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  word-break: break-word;
+  white-space: pre-wrap;
+  background: #f1f5fa;
+  border: 1.5px solid #dbe6f3;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+  min-height: 64px;
+}
