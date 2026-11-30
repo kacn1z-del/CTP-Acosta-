@@ -115,6 +115,18 @@ service cloud.firestore {
         && (request.method == 'delete' || request.resource.data.texto.size() < 300);
     }
 
+    // Rutas de bus: las ve toda persona con perfil; las administra administración;
+    // el chofer solo actualiza la ubicación en vivo de SU ruta.
+    match /rutas/{id} {
+      allow read: if tienePerfil();
+      allow create, delete: if esAdmin();
+      allow update: if esAdmin() || (
+        tienePerfil() && miRol() == 'chofer'
+        && get(perfilPath()).data.get('rutaId', '') == id
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enRecorrido', 'ubicacion'])
+      );
+    }
+
     match /mensajes/{id} {
       allow read: if tienePerfil() &&
         (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
