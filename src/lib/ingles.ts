@@ -258,4 +258,7 @@ export const INGLES: Record<string, string> = {
   "Menú": "Menu",
   "Mostrar u ocultar contraseña": "Show or hide password",
   "Saltar al contenido": "Skip to content",
+  "Modo matemático (borrador)": "Math mode (draft)",
+  "Convierte + − × ÷ = y números. Fracciones, potencias, raíces y otros símbolos aún no se convierten. Pide a una persona especialista en braille matemático que lo revise.": "Converts + − × ÷ = and numbers. Fractions, powers, roots and other symbols are not converted yet. Ask a braille math specialist to review it.",
+  "Sin convertir en este texto:": "Not converted in this text:",
 };
