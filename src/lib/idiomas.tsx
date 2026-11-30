@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { INGLES } from "./ingles";
 import { normalizar, obtenerTraducciones, type CodigoIdioma } from "./traducciones";
 
 export type { CodigoIdioma };
@@ -11,6 +12,7 @@ export type InfoIdioma = {
 
 export const IDIOMAS: InfoIdioma[] = [
   { codigo: "es", nombre: "Español", lang: "es" },
+  { codigo: "en", nombre: "English", lang: "en" },
   { codigo: "bribri", nombre: "Bribri", lang: "bzd" },
   { codigo: "cabecar", nombre: "Cabécar", lang: "cjp" },
   { codigo: "ngabere", nombre: "Ngäbere (Guaymí)", lang: "gym" },
@@ -19,7 +21,7 @@ export const IDIOMAS: InfoIdioma[] = [
   { codigo: "naso", nombre: "Naso (Teribe)", lang: "tfr" },
 ];
 
-export const IDIOMAS_INDIGENAS = IDIOMAS.filter((i) => i.codigo !== "es");
+export const IDIOMAS_INDIGENAS = IDIOMAS.filter((i) => i.codigo !== "es" && i.codigo !== "en");
 
 type Valor = {
   idioma: CodigoIdioma;
@@ -50,12 +52,17 @@ function idiomaInicial(): CodigoIdioma {
   return "es";
 }
 
+// El inglés viene incluido en la app; lo que se agregue en el diccionario lo reemplaza.
+function base(c: CodigoIdioma): Record<string, string> {
+  return c === "en" ? INGLES : {};
+}
+
 function leerCache(c: CodigoIdioma): Record<string, string> {
   try {
     const g = localStorage.getItem(claveCache(c));
-    return g ? JSON.parse(g) : {};
+    return { ...base(c), ...(g ? JSON.parse(g) : {}) };
   } catch {
-    return {};
+    return base(c);
   }
 }
 
@@ -83,7 +90,7 @@ export function IdiomaProvider({ children }: { children: ReactNode }) {
     obtenerTraducciones(idioma)
       .then((mapa) => {
         if (cancelado) return;
-        setTextos(mapa);
+        setTextos({ ...base(idioma), ...mapa });
         try {
           localStorage.setItem(claveCache(idioma), JSON.stringify(mapa));
         } catch {
