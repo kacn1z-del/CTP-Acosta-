@@ -1,6 +1,7 @@
 import type { Periodo } from "../types";
 import type { EstadoAcademico } from "../lib/mep";
 import type { FilaNota } from "../lib/campus";
+import { useIdioma } from "../lib/idiomas";
 
 const PERIODOS: Periodo[] = [1, 2, 3];
 const ETIQUETA_PERIODO: Record<Periodo, string> = { 1: "I", 2: "II", 3: "III" };
@@ -16,13 +17,14 @@ type Props = {
 };
 
 export default function ListaNotas({ filas, promedioGeneral }: Props) {
+  const { t } = useIdioma();
   return (
     <>
       <div className="ci-prom">
-        <small>Promedio general</small>
+        <small>{t("Promedio general")}</small>
         <strong>{promedioGeneral === null ? "—" : promedioGeneral.toFixed(1)}</strong>
       </div>
-      {filas.length === 0 && <p className="ci-vacio">Aún no hay notas registradas.</p>}
+      {filas.length === 0 && <p className="ci-vacio">{t("Aún no hay notas registradas.")}</p>}
       {filas.map((fila) => (
         <div className="ci-curso" key={fila.curso.id}>
           <div>
@@ -38,7 +40,7 @@ export default function ListaNotas({ filas, promedioGeneral }: Props) {
           <div className="der">
             <strong>{fila.promedio === null ? "—" : fila.promedio.toFixed(1)}</strong>
             <div>
-              <span className={`ci-est ${fila.estado}`}>{ETIQUETA_ESTADO[fila.estado]}</span>
+              <span className={`ci-est ${fila.estado}`}>{t(ETIQUETA_ESTADO[fila.estado])}</span>
             </div>
           </div>
         </div>
