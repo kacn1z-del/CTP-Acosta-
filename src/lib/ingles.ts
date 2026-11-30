@@ -247,4 +247,8 @@ export const INGLES: Record<string, string> = {
   "Archivo": "File",
   "Quitar": "Remove",
   "Tiene archivos adjuntos": "Has attachments",
+  "Adjuntar archivo": "Attach file",
+  "Fototeca": "Photo library",
+  "Tomar foto o grabar video": "Take photo or record video",
+  "En el iPhone, «Adjuntar archivo» también ofrece «Escanear documento». Para escribir con la cámara, toca el cuadro del mensaje y elige «Escanear texto».": "On iPhone, “Attach file” also offers “Scan Document”. To type with the camera, tap the message box and choose “Scan Text”.",
 };
