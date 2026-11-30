@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import type { Curso, Dia, Leccion, Nivel, Periodo, Rol, Usuario } from "../types";
+import type { Curso, Dia, Leccion, Nivel, Periodo, Rol, Ruta, Usuario } from "../types";
 import { obtenerCursos, obtenerPreregistros, obtenerUsuarios, type Preregistro } from "../lib/datos";
 import { crearCurso, eliminarPreregistro, guardarNota, guardarPreregistro } from "../lib/admin";
 import { notaValida } from "../lib/mep";
@@ -7,26 +7,30 @@ import Carcasa, { type ItemNav } from "../componentes/Carcasa";
 import { agregarLeccion, obtenerHorario, quitarLeccion } from "../lib/campus";
 import FormAviso from "../componentes/FormAviso";
 import Mensajes from "../componentes/Mensajes";
+import RutasAdmin from "../componentes/RutasAdmin";
+import { obtenerRutasUnaVez as obtenerRutas } from "../lib/rutas";
 import HorarioVista, { DIAS, ordenarLecciones } from "../componentes/HorarioVista";
 import { useIdioma } from "../lib/idiomas";
 
-type Seccion = "personas" | "cursos" | "notas" | "horarios" | "avisos" | "mensajes";
+type Seccion = "personas" | "cursos" | "notas" | "horarios" | "rutas" | "avisos" | "mensajes";
 
 const PERSONAS: ItemNav = { id: "personas", etiqueta: "Personas", icono: "fa-solid fa-users" };
 const CURSOS: ItemNav = { id: "cursos", etiqueta: "Cursos", icono: "fa-solid fa-book-open" };
 const NOTAS: ItemNav = { id: "notas", etiqueta: "Notas", icono: "fa-solid fa-chart-simple" };
 const HORARIOS: ItemNav = { id: "horarios", etiqueta: "Horarios", icono: "fa-regular fa-clock" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
+const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
 
-const MENU = [PERSONAS, CURSOS, NOTAS, HORARIOS, AVISOS, MENSAJES];
+const MENU = [PERSONAS, CURSOS, NOTAS, HORARIOS, RUTAS, AVISOS, MENSAJES];
 
 const NIVELES: Nivel[] = [7, 8, 9, 10, 11, 12];
 const PERIODOS: Periodo[] = [1, 2, 3];
-const ROLES: Rol[] = ["estudiante", "encargado", "profesor", "administrativo"];
+const ROLES: Rol[] = ["estudiante", "encargado", "chofer", "profesor", "administrativo"];
 const ETIQUETA_ROL: Record<Rol, string> = {
   estudiante: "Estudiante",
   encargado: "Encargado",
+  chofer: "Chofer",
   profesor: "Profesor",
   administrativo: "Administrativo",
 };
@@ -53,6 +57,8 @@ export default function Administracion({ perfil, onSalir }: Props) {
   const [nivelPersona, setNivelPersona] = useState<Nivel>(11);
   const [grupoPersona, setGrupoPersona] = useState("");
   const [encargadoCorreo, setEncargadoCorreo] = useState("");
+  const [rutaPersona, setRutaPersona] = useState("");
+  const [rutas, setRutas] = useState<Ruta[]>([]);
 
   // Horarios
   const [grupoHor, setGrupoHor] = useState("");
@@ -92,6 +98,9 @@ export default function Administracion({ perfil, onSalir }: Props) {
       console.error(e);
       setError("No se pudieron cargar los datos.");
     }
+    obtenerRutas()
+      .then(setRutas)
+      .catch((e) => console.error(e)); // si las reglas aún no permiten rutas, el resto sigue funcionando
   }
 
   useEffect(() => {
@@ -138,12 +147,14 @@ export default function Administracion({ perfil, onSalir }: Props) {
           rol,
           rol === "estudiante" ? nivelPersona : undefined,
           rol === "estudiante" ? grupoPersona.trim() || undefined : undefined,
-          rol === "estudiante" ? encargadoCorreo.trim().toLowerCase() || undefined : undefined
+          rol === "estudiante" ? encargadoCorreo.trim().toLowerCase() || undefined : undefined,
+          rol === "chofer" ? rutaPersona || undefined : undefined
         );
         setCorreo("");
         setNombre("");
         setGrupoPersona("");
         setEncargadoCorreo("");
+        setRutaPersona("");
       },
       "Persona registrada. Al entrar con su correo, su perfil se creará con el rol asignado."
     );
@@ -308,6 +319,19 @@ export default function Administracion({ perfil, onSalir }: Props) {
                     />
                   </label>
                 </>
+              )}
+              {rol === "chofer" && (
+                <label className="ci-campo">
+                  <span>{t("Ruta")}</span>
+                  <select className="ci-input" value={rutaPersona} onChange={(e) => setRutaPersona(e.target.value)}>
+                    <option value="">{t("Sin asignar")}</option>
+                    {rutas.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.nombre} · {r.placa}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
               <button className="ci-btn bloque" type="submit" disabled={enviando}>
                 {t("Guardar")}
@@ -556,6 +580,8 @@ export default function Administracion({ perfil, onSalir }: Props) {
           )}
         </>
       )}
+
+      {seccion === "rutas" && <RutasAdmin />}
 
       {seccion === "avisos" && <FormAviso autor={perfil.nombre} />}
 
