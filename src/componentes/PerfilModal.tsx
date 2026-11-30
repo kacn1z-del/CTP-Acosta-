@@ -5,6 +5,7 @@ import { useIdioma } from "../lib/idiomas";
 
 const ETIQUETA_ROL: Record<Rol, string> = {
   estudiante: "Estudiante",
+  chofer: "Chofer",
   profesor: "Docente",
   administrativo: "Administrativo",
   encargado: "Encargado",
