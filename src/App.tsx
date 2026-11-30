@@ -7,6 +7,7 @@ import type { Usuario } from "./types";
 import Inicio from "./pantallas/Inicio";
 import Profesor from "./pantallas/Profesor";
 import Encargado from "./pantallas/Encargado";
+import Chofer from "./pantallas/Chofer";
 import Administracion from "./pantallas/Administracion";
 import Login from "./pantallas/Login";
 import { IdiomaProvider } from "./lib/idiomas";
@@ -90,6 +91,10 @@ function Contenido() {
 
   if (perfil.rol === "profesor") {
     return <Profesor perfil={perfil} onSalir={cerrarSesion} />;
+  }
+
+  if (perfil.rol === "chofer") {
+    return <Chofer perfil={perfil} onSalir={cerrarSesion} />;
   }
 
   if (perfil.rol === "encargado") {
