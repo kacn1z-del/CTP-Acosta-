@@ -1584,3 +1584,39 @@ textarea.ci-input {
   max-width: 100%;
   border-radius: 14px;
 }
+
+.ci-menu-adjuntar {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1.5px solid #dbe6f3;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(15, 36, 71, 0.14);
+  overflow: hidden;
+}
+.ci-menu-adjuntar button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  border-top: 1px solid #eef2f8;
+  background: transparent;
+  color: #0f2447;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 14px 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.ci-menu-adjuntar button:first-child {
+  border-top: 0;
+}
+.ci-menu-adjuntar i {
+  width: 22px;
+  text-align: center;
+  color: var(--azul);
+}
+.ci-adjuntos video {
+  max-width: 100%;
+  border-radius: 14px;
+}
