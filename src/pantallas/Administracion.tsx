@@ -239,8 +239,8 @@ export default function Administracion({ perfil, onSalir }: Props) {
       onIr={cambiarSeccion}
       onSalir={onSalir}
     >
-      {mensaje && <p className="ci-ok">{mensaje}</p>}
-      {error && <p className="ci-error">{error}</p>}
+      {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
+      {error && <p className="ci-error" role="alert">{error}</p>}
 
       {seccion === "personas" && (
         <>
