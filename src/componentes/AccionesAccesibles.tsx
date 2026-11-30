@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { aBraille, descargarBRF } from "../lib/braille";
 import { useIdioma } from "../lib/idiomas";
 import BrailleModal from "./BrailleModal";
+import AyudaLectorPantalla from "./AyudaLectorPantalla";
 
 // Botones para leer un comunicado de otra forma: escucharlo o verlo/imprimirlo en braille.
 export default function AccionesAccesibles({ texto, nombreArchivo = "comunicado.brf" }: { texto: string; nombreArchivo?: string }) {
@@ -50,6 +51,7 @@ export default function AccionesAccesibles({ texto, nombreArchivo = "comunicado.
           <i className="fa-solid fa-download" /> {t("Descargar braille (.brf)")}
         </button>
       </div>
+      <AyudaLectorPantalla />
       {brailleAbierto && <BrailleModal textoInicial={texto} onCerrar={() => setBrailleAbierto(false)} />}
     </>
   );
