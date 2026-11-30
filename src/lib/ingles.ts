@@ -251,4 +251,8 @@ export const INGLES: Record<string, string> = {
   "Fototeca": "Photo library",
   "Tomar foto o grabar video": "Take photo or record video",
   "En el iPhone, «Adjuntar archivo» también ofrece «Escanear documento». Para escribir con la cámara, toca el cuadro del mensaje y elige «Escanear texto».": "On iPhone, “Attach file” also offers “Scan Document”. To type with the camera, tap the message box and choose “Scan Text”.",
+  "Adjuntar": "Attach",
+  "Escanear texto": "Scan text",
+  "Escanear documento": "Scan document",
+  "Para escanear texto con la cámara: toca el cuadro del mensaje, mantén presionado y elige «Escanear texto» (iPhone).": "To scan text with the camera: tap the message box, press and hold, and choose “Scan Text” (iPhone).",
 };
