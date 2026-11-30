@@ -1,4 +1,5 @@
 import type { Asistencia, Curso, EstadoAsistencia } from "../types";
+import { useIdioma } from "../lib/idiomas";
 
 export const ETIQUETA_ESTADO: Record<EstadoAsistencia, string> = {
   presente: "Presente",
@@ -15,8 +16,9 @@ function fechaCorta(iso: string): string {
 type Props = { registros: Asistencia[]; cursos: Curso[] };
 
 export default function AsistenciaVista({ registros, cursos }: Props) {
+  const { t } = useIdioma();
   if (registros.length === 0) {
-    return <p className="ci-vacio">Aún no hay asistencia registrada.</p>;
+    return <p className="ci-vacio">{t("Aún no hay asistencia registrada.")}</p>;
   }
   const cuenta = (e: EstadoAsistencia) => registros.filter((r) => r.estado === e).length;
   const novedades = registros.filter((r) => r.estado !== "presente");
@@ -27,14 +29,14 @@ export default function AsistenciaVista({ registros, cursos }: Props) {
         {(Object.keys(ETIQUETA_ESTADO) as EstadoAsistencia[]).map((e) => (
           <div className={`ci-asis-caja ${e}`} key={e}>
             <b>{cuenta(e)}</b>
-            <span>{ETIQUETA_ESTADO[e]}</span>
+            <span>{t(ETIQUETA_ESTADO[e])}</span>
           </div>
         ))}
       </div>
       <div className="ci-h-fila">
-        <h3>Ausencias y tardías</h3>
+        <h3>{t("Ausencias y tardías")}</h3>
       </div>
-      {novedades.length === 0 && <p className="ci-vacio">Sin ausencias ni tardías. ¡Excelente!</p>}
+      {novedades.length === 0 && <p className="ci-vacio">{t("Sin ausencias ni tardías. ¡Excelente!")}</p>}
       {novedades.map((r) => {
         const curso = cursos.find((c) => c.id === r.cursoId);
         return (
@@ -46,7 +48,7 @@ export default function AsistenciaVista({ registros, cursos }: Props) {
               <div className="tit" style={{ textTransform: "none" }}>
                 {curso ? curso.nombre : "Curso"}
               </div>
-              <div className="aut">{ETIQUETA_ESTADO[r.estado]}</div>
+              <div className="aut">{t(ETIQUETA_ESTADO[r.estado])}</div>
             </div>
             <div className="fec">{fechaCorta(r.fecha)}</div>
           </div>
