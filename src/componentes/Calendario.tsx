@@ -1,6 +1,8 @@
 import type { Evento } from "../lib/campus";
 import { parsearFechaISO } from "../lib/evaluaciones";
 import { useIdioma } from "../lib/idiomas";
+import BotonBRF from "./BotonBRF";
+import { textoCalendario } from "../lib/textoBraille";
 
 const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
@@ -52,6 +54,7 @@ export default function ListaEventos({ eventos }: { eventos: Evento[] }) {
           {pasados.map(tarjeta)}
         </>
       )}
+      {eventos.length > 0 && <BotonBRF texto={textoCalendario(eventos)} nombre="calendario.brf" />}
     </>
   );
 }
