@@ -107,6 +107,14 @@ service cloud.firestore {
       allow write: if esAdmin() || esProfesor();
     }
 
+    // Traducciones a idiomas indígenas: las lee cualquiera (también antes de iniciar sesión);
+    // las agregan y corrigen profesores y administrativos.
+    match /traducciones/{id} {
+      allow read: if true;
+      allow write: if (esAdmin() || esProfesor())
+        && (request.method == 'delete' || request.resource.data.texto.size() < 300);
+    }
+
     match /mensajes/{id} {
       allow read: if tienePerfil() &&
         (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
