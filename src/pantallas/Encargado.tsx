@@ -149,7 +149,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
       onSalir={onSalir}
     >
       {cargando && <p className="ci-vacio">{t("Cargando...")}</p>}
-      {error && <p className="ci-error">{error}</p>}
+      {error && <p className="ci-error" role="alert">{error}</p>}
 
       {vista === "inicio" && !cargando && (
         <>
