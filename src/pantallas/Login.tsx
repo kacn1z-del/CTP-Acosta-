@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import "../estilos-login.css";
+import SelectorIdioma from "../componentes/SelectorIdioma";
+import { useIdioma } from "../lib/idiomas";
 
 type Props = {
   onEntrar: (usuario: string, clave: string) => void;
@@ -12,7 +14,7 @@ const SLIDES = [
     imagen: "/img/s5.png",
     titulo: "Facilita los pagos desde cualquier lugar",
     texto:
-      "Con el pago en línea, padres y estudiantes pueden pagar en línea de forma segura, rápida y sin filas.",
+      "Con el pago en línea, padres y estudiantes pueden pagar de forma segura, rápida y sin filas.",
     enlace: "https://hola.cloudcampuspro.com/pay",
     boton: "¡Más información!",
   },
@@ -35,6 +37,7 @@ const SLIDES = [
 ];
 
 export default function Login({ onEntrar, enviando, error }: Props) {
+  const { t } = useIdioma();
   const [actual, setActual] = useState(0);
   // Cambia este número al tocar flechas o puntos para reiniciar el temporizador.
   const [reinicio, setReinicio] = useState(0);
@@ -65,17 +68,18 @@ export default function Login({ onEntrar, enviando, error }: Props) {
         <section className="lg-login-section">
           <div className="lg-card">
             <img src="/img/Layer_2.png" alt="CTP Acosta" className="lg-logo" />
-            <h1 className="lg-title">¡Hola de nuevo!</h1>
+            <SelectorIdioma className="en-login" />
+            <h1 className="lg-title">{t("¡Hola de nuevo!")}</h1>
             <form onSubmit={enviar}>
               <div className="lg-group">
-                <span className="lg-label">Usuario o Correo electrónico</span>
+                <span className="lg-label">{t("Usuario o Correo electrónico")}</span>
                 <div className="lg-field lg-field-usuario">
                   <i className="fa-solid fa-user lft" />
                   <input
                     type="email"
                     autoComplete="username"
                     autoCapitalize="none"
-                    placeholder="Usuario o correo"
+                    placeholder={t("Usuario o correo")}
                     value={usuario}
                     onChange={(e) => setUsuario(e.target.value)}
                     required
@@ -83,7 +87,7 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                 </div>
               </div>
               <div className="lg-group">
-                <span className="lg-label">Contraseña</span>
+                <span className="lg-label">{t("Contraseña")}</span>
                 <div className="lg-field">
                   <i className="fa-solid fa-lock lft" />
                   <input
@@ -105,7 +109,7 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                 </div>
               </div>
               <button className="lg-btn" type="submit" disabled={enviando}>
-                {enviando ? "Entrando..." : "¡Vamos!"}
+                {enviando ? t("Entrando...") : t("¡Vamos!")}
               </button>
             </form>
             {error && <p className="lg-error">{error}</p>}
@@ -138,9 +142,9 @@ export default function Login({ onEntrar, enviando, error }: Props) {
               >
                 <div className="lg-slide-image" style={{ backgroundImage: `url('${s.imagen}')` }} />
                 <div className="lg-slide-caption">
-                  <h3>{s.titulo}</h3>
-                  <p>{s.texto}</p>
-                  <a href={s.enlace} className="lg-cta">{s.boton}</a>
+                  <h3>{t(s.titulo)}</h3>
+                  <p>{t(s.texto)}</p>
+                  <a href={s.enlace} className="lg-cta">{t(s.boton)}</a>
                 </div>
               </div>
             ))}
