@@ -21,6 +21,7 @@ import Mensajes from "../componentes/Mensajes";
 import AsistenciaVista from "../componentes/AsistenciaVista";
 import { useAvisosNuevos } from "../lib/novedades";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
+import { useIdioma } from "../lib/idiomas";
 
 type Vista =
   | "inicio"
@@ -50,6 +51,7 @@ type Props = {
 };
 
 export default function Inicio({ perfil, onSalir }: Props) {
+  const { t } = useIdioma();
   const [vista, setVista] = useState<Vista>("inicio");
   const [avisoAbierto, setAvisoAbierto] = useState<Aviso | null>(null);
   const [cursos, setCursos] = useState<Curso[]>([]);
@@ -177,7 +179,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
       onIr={(id) => setVista(id as Vista)}
       onSalir={onSalir}
     >
-      {cargando && <p className="ci-vacio">Cargando tus datos...</p>}
+      {cargando && <p className="ci-vacio">{t("Cargando tus datos...")}</p>}
       {error && <p className="ci-error">{error}</p>}
 
       {/* INICIO */}
@@ -186,13 +188,13 @@ export default function Inicio({ perfil, onSalir }: Props) {
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
 
           <div className="ci-h-fila">
-            <h3>Publicaciones</h3>
+            <h3>{t("Publicaciones")}</h3>
             <button className="ci-link" onClick={() => setVista("avisos")}>
-              Ver todas
+              {t("Ver todas")}
             </button>
           </div>
           {!cargando && !error && avisosVisibles.length === 0 && (
-            <p className="ci-vacio">No hay avisos para tu nivel.</p>
+            <p className="ci-vacio">{t("No hay avisos para tu nivel.")}</p>
           )}
           {avisosVisibles.slice(0, 3).map((a) => (
             <TarjetaAviso key={a.id} aviso={a} onAbrir={abrirAviso} />
@@ -203,9 +205,9 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {/* PUBLICACIONES */}
       {vista === "avisos" && (
         <>
-          <h2 className="ci-h">Publicaciones</h2>
+          <h2 className="ci-h">{t("Publicaciones")}</h2>
           {!cargando && !error && avisosVisibles.length === 0 && (
-            <p className="ci-vacio">No hay avisos para tu nivel.</p>
+            <p className="ci-vacio">{t("No hay avisos para tu nivel.")}</p>
           )}
           {avisosVisibles.map((a) => (
             <TarjetaAviso key={a.id} aviso={a} onAbrir={abrirAviso} />
@@ -220,7 +222,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {/* NOTAS */}
       {vista === "notas" && !cargando && !error && (
         <>
-          <h2 className="ci-h">Mis notas</h2>
+          <h2 className="ci-h">{t("Mis notas")}</h2>
           <ListaNotas filas={filas} promedioGeneral={promedioGeneral} />
         </>
       )}
@@ -228,7 +230,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {/* CALENDARIO */}
       {vista === "calendario" && !cargando && (
         <>
-          <h2 className="ci-h">Calendario</h2>
+          <h2 className="ci-h">{t("Calendario")}</h2>
           <ListaEventos eventos={eventos} />
         </>
       )}
@@ -236,7 +238,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {/* ASISTENCIA */}
       {vista === "asistencia" && !cargando && (
         <>
-          <h2 className="ci-h">Asistencia</h2>
+          <h2 className="ci-h">{t("Asistencia")}</h2>
           <AsistenciaVista registros={asistencia} cursos={cursos} />
         </>
       )}
@@ -244,9 +246,9 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {/* HORARIOS */}
       {vista === "horarios" && !cargando && (
         <>
-          <h2 className="ci-h">Horarios</h2>
+          <h2 className="ci-h">{t("Horarios")}</h2>
           {!perfil.grupo ? (
-            <p className="ci-vacio">Tu perfil no tiene grupo asignado. Consulta con administración.</p>
+            <p className="ci-vacio">{t("Tu perfil no tiene grupo asignado. Consulta con administración.")}</p>
           ) : (
             <>
               <p className="ci-cuenta" style={{ marginBottom: 14 }}>
@@ -261,7 +263,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {/* RECURSOS */}
       {vista === "recursos" && !cargando && (
         <>
-          <h2 className="ci-h">Recursos</h2>
+          <h2 className="ci-h">{t("Recursos")}</h2>
           <RecursosVista recursos={misRecursos} cursos={cursos} />
         </>
       )}
