@@ -19,6 +19,7 @@ import AsistenciaVista from "../componentes/AsistenciaVista";
 import { useAvisosNuevos } from "../lib/novedades";
 import Mensajes from "../componentes/Mensajes";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
+import { useIdioma } from "../lib/idiomas";
 
 type Vista = "inicio" | "hijos" | "resumen" | "calendario" | "avisos" | "publicacion" | "mensajes";
 
@@ -32,6 +33,7 @@ const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-reg
 type Props = { perfil: Usuario; onSalir: () => void };
 
 export default function Encargado({ perfil, onSalir }: Props) {
+  const { t } = useIdioma();
   const [vista, setVista] = useState<Vista>("inicio");
   const [avisoAbierto, setAvisoAbierto] = useState<Aviso | null>(null);
   const [hijos, setHijos] = useState<Usuario[]>([]);
@@ -146,16 +148,16 @@ export default function Encargado({ perfil, onSalir }: Props) {
       onIr={(id) => setVista(id as Vista)}
       onSalir={onSalir}
     >
-      {cargando && <p className="ci-vacio">Cargando...</p>}
+      {cargando && <p className="ci-vacio">{t("Cargando...")}</p>}
       {error && <p className="ci-error">{error}</p>}
 
       {vista === "inicio" && !cargando && (
         <>
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
           <div className="ci-h-fila">
-            <h3>Últimas publicaciones</h3>
+            <h3>{t("Últimas publicaciones")}</h3>
           </div>
-          {avisosHijos.length === 0 && <p className="ci-vacio">No hay publicaciones.</p>}
+          {avisosHijos.length === 0 && <p className="ci-vacio">{t("No hay publicaciones.")}</p>}
           {avisosHijos.slice(0, 3).map((a) => (
             <TarjetaAviso key={a.id} aviso={a} onAbrir={abrirAviso} />
           ))}
@@ -164,15 +166,15 @@ export default function Encargado({ perfil, onSalir }: Props) {
 
       {vista === "hijos" && !cargando && (
         <>
-          <h2 className="ci-h">Mis hijos</h2>
+          <h2 className="ci-h">{t("Mis hijos")}</h2>
           {hijos.length === 0 && (
             <p className="ci-vacio">
-              Aún no hay estudiantes vinculados a tu correo. Consulta con administración.
+              {t("Aún no hay estudiantes vinculados a tu correo. Consulta con administración.")}
             </p>
           )}
           {hijos.length > 1 && (
             <label className="ci-campo" style={{ marginBottom: 14 }}>
-              <span>Estudiante</span>
+              <span>{t("Estudiante")}</span>
               <select className="ci-input" value={hijoSel} onChange={(e) => setHijoSel(e.target.value)}>
                 {hijos.map((h) => (
                   <option key={h.uid} value={h.uid}>
@@ -196,7 +198,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
                 return <ListaNotas filas={r.filas} promedioGeneral={r.promedioGeneral} />;
               })()}
               <h2 className="ci-h" style={{ marginTop: 22 }}>
-                Asistencia
+                {t("Asistencia")}
               </h2>
               <AsistenciaVista registros={asistenciaPorHijo[hijo.uid] ?? []} cursos={cursos} />
             </>
@@ -206,8 +208,8 @@ export default function Encargado({ perfil, onSalir }: Props) {
 
       {vista === "resumen" && !cargando && (
         <>
-          <h2 className="ci-h">Resumen familiar</h2>
-          {hijos.length === 0 && <p className="ci-vacio">No hay estudiantes vinculados.</p>}
+          <h2 className="ci-h">{t("Resumen familiar")}</h2>
+          {hijos.length === 0 && <p className="ci-vacio">{t("No hay estudiantes vinculados.")}</p>}
           {hijos.map((h) => {
             const r = resumenNotas(cursosDe(h), notasPorHijo[h.uid] ?? []);
             return (
@@ -245,15 +247,15 @@ export default function Encargado({ perfil, onSalir }: Props) {
 
       {vista === "calendario" && !cargando && (
         <>
-          <h2 className="ci-h">Calendario</h2>
+          <h2 className="ci-h">{t("Calendario")}</h2>
           <ListaEventos eventos={eventos} />
         </>
       )}
 
       {vista === "avisos" && !cargando && (
         <>
-          <h2 className="ci-h">Avisos</h2>
-          {avisosHijos.length === 0 && <p className="ci-vacio">No hay publicaciones.</p>}
+          <h2 className="ci-h">{t("Avisos")}</h2>
+          {avisosHijos.length === 0 && <p className="ci-vacio">{t("No hay publicaciones.")}</p>}
           {avisosHijos.map((a) => (
             <TarjetaAviso key={a.id} aviso={a} onAbrir={abrirAviso} />
           ))}
