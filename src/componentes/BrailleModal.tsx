@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { aBraille, descargarBRF } from "../lib/braille";
 import { useIdioma } from "../lib/idiomas";
+import AyudaLectorPantalla from "./AyudaLectorPantalla";
 
 export default function BrailleModal({
   onCerrar,
@@ -65,6 +66,7 @@ export default function BrailleModal({
             {t("Descargar para imprimir (.brf)")}
           </button>
         </div>
+        <AyudaLectorPantalla />
         <p className="ci-cuenta">
           {t(
             "Para leer en una línea braille usa VoiceOver, no estos símbolos. Para imprimir, lleva el archivo .brf a una institución con impresora braille y pide que lo revise una persona que domine el braille."
