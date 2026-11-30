@@ -9,6 +9,7 @@ import Profesor from "./pantallas/Profesor";
 import Encargado from "./pantallas/Encargado";
 import Administracion from "./pantallas/Administracion";
 import Login from "./pantallas/Login";
+import { IdiomaProvider } from "./lib/idiomas";
 import "./estilos.css";
 
 // Si la persona no tiene perfil pero fue preregistrada, se crea su perfil ahora.
@@ -24,7 +25,7 @@ async function cargarPerfil(user: User): Promise<Usuario | null> {
   return perfil;
 }
 
-export default function App() {
+function Contenido() {
   const [usuarioAuth, setUsuarioAuth] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<Usuario | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -96,4 +97,12 @@ export default function App() {
   }
 
   return <Administracion perfil={perfil} onSalir={cerrarSesion} />;
+}
+
+export default function App() {
+  return (
+    <IdiomaProvider>
+      <Contenido />
+    </IdiomaProvider>
+  );
 }
