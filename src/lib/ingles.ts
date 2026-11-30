@@ -169,4 +169,13 @@ export const INGLES: Record<string, string> = {
   "¿Ya conectaste tus herramientas favoritas?": "Have you connected your favorite tools yet?",
   "Últimas publicaciones": "Latest posts",
   "Diccionario": "Dictionary",
+  "Braille": "Braille",
+  "Convertir a braille": "Convert to braille",
+  "Texto en español": "Text in Spanish",
+  "Texto en braille": "Braille text",
+  "Cerrar": "Close",
+  "Copiar": "Copy",
+  "Copiado": "Copied",
+  "Descargar para imprimir (.brf)": "Download for printing (.brf)",
+  "Para leer en una línea braille usa VoiceOver, no estos símbolos. Para imprimir, lleva el archivo .brf a una institución con impresora braille y pide que lo revise una persona que domine el braille.": "To read on a braille display use VoiceOver, not these symbols. To print, take the .brf file to an institution with a braille embosser and ask someone fluent in braille to review it.",
 };
