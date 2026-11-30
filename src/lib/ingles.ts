@@ -242,4 +242,5 @@ export const INGLES: Record<string, string> = {
   "Para usar una línea braille: en los ajustes de TalkBack busca la opción de Braille.": "To use a braille display: look for the Braille option in the TalkBack settings.",
   "Abrir ajustes de accesibilidad": "Open accessibility settings",
   "Los nombres de los menús pueden variar un poco según el modelo del teléfono.": "Menu names may vary slightly depending on the phone model.",
+  "Imprimir en braille (.brf)": "Print in braille (.brf)",
 };
