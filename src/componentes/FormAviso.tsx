@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Nivel } from "../types";
 import { publicarAviso } from "../lib/campus";
+import { useIdioma } from "../lib/idiomas";
 
 const NIVELES: Nivel[] = [7, 8, 9, 10, 11, 12];
 
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export default function FormAviso({ autor, onPublicado }: Props) {
+  const { t } = useIdioma();
   const [titulo, setTitulo] = useState("");
   const [texto, setTexto] = useState("");
   const [niveles, setNiveles] = useState<Nivel[]>([]);
@@ -47,14 +49,14 @@ export default function FormAviso({ autor, onPublicado }: Props) {
 
   return (
     <section className="ci-card">
-      <h2 className="ci-h2">Publicar aviso</h2>
+      <h2 className="ci-h2">{t("Publicar aviso")}</h2>
       <form className="ci-form" onSubmit={enviar}>
         <label className="ci-campo">
-          <span>Título</span>
+          <span>{t("Título")}</span>
           <input className="ci-input" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
         </label>
         <label className="ci-campo">
-          <span>Texto</span>
+          <span>{t("Texto")}</span>
           <textarea
             className="ci-input"
             rows={5}
@@ -63,7 +65,7 @@ export default function FormAviso({ autor, onPublicado }: Props) {
           />
         </label>
         <div className="ci-campo">
-          <span>Niveles (sin marcar = para todos)</span>
+          <span>{t("Niveles (sin marcar = para todos)")}</span>
           <div className="ci-niveles">
             {NIVELES.map((n) => (
               <button
@@ -80,7 +82,7 @@ export default function FormAviso({ autor, onPublicado }: Props) {
         {mensaje && <p className="ci-ok">{mensaje}</p>}
         {error && <p className="ci-error">{error}</p>}
         <button className="ci-btn bloque" type="submit" disabled={enviando}>
-          {enviando ? "Publicando..." : "Publicar"}
+          {enviando ? t("Publicando...") : t("Publicar")}
         </button>
       </form>
     </section>
