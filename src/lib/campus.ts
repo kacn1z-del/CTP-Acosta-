@@ -18,6 +18,7 @@ import { db, storage } from "./firebase";
 import { promedioPeriodos, estadoAcademico } from "./mep";
 import type {
   Asistencia,
+  Adjunto,
   Curso,
   EstadoAsistencia,
   Evaluacion,
@@ -279,8 +280,38 @@ export async function obtenerEnviados(uid: string): Promise<Mensaje[]> {
     .sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
 }
 
-export async function enviarMensaje(de: Usuario, para: Usuario, asunto: string, texto: string) {
+export const MAX_ADJUNTOS = 3;
+
+async function subirAdjuntos(uid: string, archivos: File[]): Promise<Adjunto[]> {
+  const subidos: Adjunto[] = [];
+  for (const [i, archivo] of archivos.entries()) {
+    if (archivo.size > MAX_ARCHIVO_MB * 1024 * 1024) {
+      throw new Error(`"${archivo.name}" supera ${MAX_ARCHIVO_MB} MB.`);
+    }
+    const limpio = archivo.name.replace(/[^\w.\-]+/g, "_");
+    const ruta = `mensajes/${uid}/${Date.now()}_${i}_${limpio}`;
+    const referencia = ref(storage, ruta);
+    await uploadBytes(referencia, archivo);
+    subidos.push({
+      nombre: archivo.name,
+      url: await getDownloadURL(referencia),
+      ruta,
+      tipo: archivo.type || "application/octet-stream",
+    });
+  }
+  return subidos;
+}
+
+export async function enviarMensaje(
+  de: Usuario,
+  para: Usuario,
+  asunto: string,
+  texto: string,
+  archivos: File[] = []
+) {
+  const adjuntos = archivos.length > 0 ? await subirAdjuntos(de.uid, archivos) : [];
   await addDoc(collection(db, "mensajes"), {
+    ...(adjuntos.length > 0 ? { adjuntos } : {}),
     de: de.uid,
     deNombre: de.nombre,
     para: para.uid,
