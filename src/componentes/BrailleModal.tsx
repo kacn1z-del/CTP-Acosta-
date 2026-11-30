@@ -41,7 +41,7 @@ export default function BrailleModal({
     <>
       <div className="ci-velo" onClick={onCerrar} />
       <div className="ci-modal" role="dialog" aria-modal="true" aria-label={t("Convertir a braille")}>
-        <button className="ci-masc-cerrar" aria-label={t("Cerrar")} onClick={onCerrar}>
+        <button className="ci-masc-cerrar" aria-label={t("Cerrar")} onClick={onCerrar} autoFocus>
           <i className="fa-solid fa-xmark" />
         </button>
         <h2 className="ci-h2">{t("Convertir a braille")}</h2>
