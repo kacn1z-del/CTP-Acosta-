@@ -79,8 +79,8 @@ export default function FormAviso({ autor, onPublicado }: Props) {
             ))}
           </div>
         </div>
-        {mensaje && <p className="ci-ok">{mensaje}</p>}
-        {error && <p className="ci-error">{error}</p>}
+        {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
+        {error && <p className="ci-error" role="alert">{error}</p>}
         <button className="ci-btn bloque" type="submit" disabled={enviando}>
           {enviando ? t("Publicando...") : t("Publicar")}
         </button>
