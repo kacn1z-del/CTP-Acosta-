@@ -7,11 +7,13 @@ import {
   obtenerEstudiantesDeNivel,
 } from "../lib/campus";
 import { ETIQUETA_ESTADO } from "./AsistenciaVista";
+import { useIdioma } from "../lib/idiomas";
 
 const ESTADOS: EstadoAsistencia[] = ["presente", "ausente", "tardia", "justificada"];
 const LETRA: Record<EstadoAsistencia, string> = { presente: "P", ausente: "A", tardia: "T", justificada: "J" };
 
 export default function PasarLista({ curso }: { curso: Curso }) {
+  const { t } = useIdioma();
   const [fecha, setFecha] = useState(hoyISO());
   const [estudiantes, setEstudiantes] = useState<Usuario[]>([]);
   const [estados, setEstados] = useState<Record<string, EstadoAsistencia>>({});
@@ -70,14 +72,14 @@ export default function PasarLista({ curso }: { curso: Curso }) {
   return (
     <>
       <label className="ci-campo" style={{ marginBottom: 14 }}>
-        <span>Fecha</span>
+        <span>{t("Fecha")}</span>
         <input className="ci-input" type="date" value={fecha} max={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
       </label>
-      {cargando && <p className="ci-vacio">Cargando estudiantes...</p>}
+      {cargando && <p className="ci-vacio">{t("Cargando estudiantes...")}</p>}
       {error && <p className="ci-error">{error}</p>}
       {mensaje && <p className="ci-ok">{mensaje}</p>}
       {!cargando && estudiantes.length === 0 && !error && (
-        <p className="ci-vacio">No hay estudiantes registrados para este curso.</p>
+        <p className="ci-vacio">{t("No hay estudiantes registrados para este curso.")}</p>
       )}
       {estudiantes.length > 0 && (
         <>
@@ -90,8 +92,8 @@ export default function PasarLista({ curso }: { curso: Curso }) {
                     <button
                       key={s}
                       type="button"
-                      title={ETIQUETA_ESTADO[s]}
-                      aria-label={`${est.nombre}: ${ETIQUETA_ESTADO[s]}`}
+                      title={t(ETIQUETA_ESTADO[s])}
+                      aria-label={`${est.nombre}: ${t(ETIQUETA_ESTADO[s])}`}
                       className={`ci-est ${s}${estados[est.uid] === s ? " activa" : ""}`}
                       onClick={() => setEstados((p) => ({ ...p, [est.uid]: s }))}
                     >
@@ -101,10 +103,10 @@ export default function PasarLista({ curso }: { curso: Curso }) {
                 </div>
               </div>
             ))}
-            <p className="ci-cuenta">P presente · A ausente · T tardía · J justificada</p>
+            <p className="ci-cuenta">{t("P presente · A ausente · T tardía · J justificada")}</p>
           </div>
           <button className="ci-btn bloque" onClick={guardar} disabled={guardando}>
-            {guardando ? "Guardando..." : "Guardar asistencia"}
+            {guardando ? t("Guardando...") : t("Guardar asistencia")}
           </button>
         </>
       )}
