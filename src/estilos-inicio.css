@@ -1579,3 +1579,8 @@ textarea.ci-input {
   display: inline-block;
   overflow-wrap: anywhere;
 }
+
+.ci-adjuntos video {
+  max-width: 100%;
+  border-radius: 14px;
+}
