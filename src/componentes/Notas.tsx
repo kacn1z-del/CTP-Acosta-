@@ -2,6 +2,8 @@ import type { Periodo } from "../types";
 import type { EstadoAcademico } from "../lib/mep";
 import type { FilaNota } from "../lib/campus";
 import { useIdioma } from "../lib/idiomas";
+import BotonBRF from "./BotonBRF";
+import { textoNotas } from "../lib/textoBraille";
 
 const PERIODOS: Periodo[] = [1, 2, 3];
 const ETIQUETA_PERIODO: Record<Periodo, string> = { 1: "I", 2: "II", 3: "III" };
@@ -45,6 +47,7 @@ export default function ListaNotas({ filas, promedioGeneral }: Props) {
           </div>
         </div>
       ))}
+      {filas.length > 0 && <BotonBRF texto={textoNotas(filas, promedioGeneral)} nombre="notas.brf" />}
     </>
   );
 }
