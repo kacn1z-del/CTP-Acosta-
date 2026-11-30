@@ -96,6 +96,14 @@ export interface Mensaje {
   texto: string;
   fecha: string; // ISO
   leido: boolean;
+  adjuntos?: Adjunto[];
+}
+
+export interface Adjunto {
+  nombre: string;
+  url: string;
+  ruta: string; // ruta en Storage
+  tipo: string; // tipo MIME, ej: image/jpeg
 }
 
 export interface Ruta {
