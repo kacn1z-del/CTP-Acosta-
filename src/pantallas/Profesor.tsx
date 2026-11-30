@@ -23,6 +23,7 @@ import PasarLista from "../componentes/PasarLista";
 import Mensajes from "../componentes/Mensajes";
 import RecursosVista from "../componentes/RecursosVista";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
+import { useIdioma } from "../lib/idiomas";
 
 type Vista =
   | "inicio"
@@ -62,6 +63,7 @@ function formatoFecha(iso: string): string {
 }
 
 export default function Profesor({ perfil, onSalir }: Props) {
+  const { t } = useIdioma();
   const [vista, setVista] = useState<Vista>("inicio");
   const [avisoAbierto, setAvisoAbierto] = useState<Aviso | null>(null);
   const [cursos, setCursos] = useState<Curso[]>([]);
@@ -313,7 +315,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
       onIr={(id) => setVista(id as Vista)}
       onSalir={onSalir}
     >
-      {cargando && <p className="ci-vacio">Cargando tus datos...</p>}
+      {cargando && <p className="ci-vacio">{t("Cargando tus datos...")}</p>}
       {error && <p className="ci-error">{error}</p>}
 
       {/* INICIO */}
@@ -322,10 +324,10 @@ export default function Profesor({ perfil, onSalir }: Props) {
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
 
           <div className="ci-h-fila">
-            <h3>Mis cursos</h3>
+            <h3>{t("Mis cursos")}</h3>
           </div>
           {misCursos.length === 0 && (
-            <p className="ci-vacio">Aún no tienes cursos asignados. Consulta con administración.</p>
+            <p className="ci-vacio">{t("Aún no tienes cursos asignados. Consulta con administración.")}</p>
           )}
           {misCursos.map((c) => (
             <div
@@ -348,7 +350,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 <div className="aut">
                   {c.nivel}° · Grupo {c.grupo}
                 </div>
-                {c.especialidadTecnica && <div className="pre">Especialidad técnica</div>}
+                {c.especialidadTecnica && <div className="pre">{t("Especialidad técnica")}</div>}
               </div>
               <div className="fec">
                 <i className="fa-solid fa-chevron-right" />
@@ -361,11 +363,11 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {/* NOTAS */}
       {vista === "notas" && !cargando && (
         <>
-          <h2 className="ci-h">Notas</h2>
+          <h2 className="ci-h">{t("Notas")}</h2>
           <label className="ci-campo" style={{ marginBottom: 14 }}>
-            <span>Curso</span>
+            <span>{t("Curso")}</span>
             <select className="ci-input" value={cursoSel} onChange={(e) => setCursoSel(e.target.value)}>
-              <option value="">Elige un curso</option>
+              <option value="">{t("Elige un curso")}</option>
               {misCursos.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nombre} · {c.nivel}° {c.grupo}
@@ -374,19 +376,19 @@ export default function Profesor({ perfil, onSalir }: Props) {
             </select>
           </label>
 
-          {cargandoNotas && <p className="ci-vacio">Cargando estudiantes...</p>}
+          {cargandoNotas && <p className="ci-vacio">{t("Cargando estudiantes...")}</p>}
           {errorNotas && <p className="ci-error">{errorNotas}</p>}
           {mensajeNotas && <p className="ci-ok">{mensajeNotas}</p>}
 
           {cursoActual && !cargandoNotas && estudiantes.length === 0 && !errorNotas && (
-            <p className="ci-vacio">No hay estudiantes registrados para este curso.</p>
+            <p className="ci-vacio">{t("No hay estudiantes registrados para este curso.")}</p>
           )}
 
           {cursoActual && estudiantes.length > 0 && (
             <>
               <div className="ci-card">
                 <div className="ci-notas-cab">
-                  <span>Estudiante</span>
+                  <span>{t("Estudiante")}</span>
                   {PERIODOS.map((p) => (
                     <span key={p}>{["I", "II", "III"][p - 1]}</span>
                   ))}
@@ -408,7 +410,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 ))}
               </div>
               <button className="ci-btn bloque" onClick={guardarTodas} disabled={guardando}>
-                {guardando ? "Guardando..." : "Guardar notas"}
+                {guardando ? t("Guardando...") : t("Guardar notas")}
               </button>
             </>
           )}
@@ -418,11 +420,11 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {/* ASISTENCIA */}
       {vista === "asistencia" && !cargando && (
         <>
-          <h2 className="ci-h">Asistencia</h2>
+          <h2 className="ci-h">{t("Asistencia")}</h2>
           <label className="ci-campo" style={{ marginBottom: 14 }}>
-            <span>Curso</span>
+            <span>{t("Curso")}</span>
             <select className="ci-input" value={cursoAsis} onChange={(e) => setCursoAsis(e.target.value)}>
-              <option value="">Elige un curso</option>
+              <option value="">{t("Elige un curso")}</option>
               {misCursos.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nombre} · {c.nivel}° {c.grupo}
@@ -439,14 +441,14 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {/* EVALUACIONES */}
       {vista === "evaluaciones" && !cargando && (
         <>
-          <h2 className="ci-h">Evaluaciones</h2>
+          <h2 className="ci-h">{t("Evaluaciones")}</h2>
           <section className="ci-card">
-            <h3 className="ci-h2">Programar evaluación</h3>
+            <h3 className="ci-h2">{t("Programar evaluación")}</h3>
             <form className="ci-form" onSubmit={guardarEvaluacion}>
               <label className="ci-campo">
-                <span>Curso</span>
+                <span>{t("Curso")}</span>
                 <select className="ci-input" value={cursoEval} onChange={(e) => setCursoEval(e.target.value)}>
-                  <option value="">Elige un curso</option>
+                  <option value="">{t("Elige un curso")}</option>
                   {misCursos.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.nombre} · {c.nivel}° {c.grupo}
@@ -455,7 +457,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 </select>
               </label>
               <label className="ci-campo">
-                <span>Nombre</span>
+                <span>{t("Nombre")}</span>
                 <input
                   className="ci-input"
                   value={nombreEval}
@@ -464,7 +466,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 />
               </label>
               <label className="ci-campo">
-                <span>Fecha de aplicación</span>
+                <span>{t("Fecha de aplicación")}</span>
                 <input
                   className="ci-input"
                   type="date"
@@ -475,15 +477,15 @@ export default function Profesor({ perfil, onSalir }: Props) {
               {mensajeEval && <p className="ci-ok">{mensajeEval}</p>}
               {errorEval && <p className="ci-error">{errorEval}</p>}
               <button className="ci-btn bloque" type="submit">
-                Guardar evaluación
+                {t("Guardar evaluación")}
               </button>
             </form>
           </section>
 
           <div className="ci-h-fila">
-            <h3>Programadas</h3>
+            <h3>{t("Programadas")}</h3>
           </div>
-          {misEvaluaciones.length === 0 && <p className="ci-vacio">Aún no has programado evaluaciones.</p>}
+          {misEvaluaciones.length === 0 && <p className="ci-vacio">{t("Aún no has programado evaluaciones.")}</p>}
           {misEvaluaciones.map((ev) => {
             const curso = cursos.find((c) => c.id === ev.cursoId);
             const limites = fechasLimitePrueba(ev.fechaAplicacion);
@@ -501,7 +503,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
                   </div>
                   <button
                     className="ci-icon-btn"
-                    aria-label="Eliminar evaluación"
+                    aria-label={t("Eliminar evaluación")}
                     onClick={() => quitarEvaluacion(ev.id)}
                   >
                     <i className="fa-regular fa-trash-can" />
@@ -521,14 +523,14 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {/* RECURSOS */}
       {vista === "recursos" && !cargando && (
         <>
-          <h2 className="ci-h">Recursos</h2>
+          <h2 className="ci-h">{t("Recursos")}</h2>
           <section className="ci-card">
-            <h3 className="ci-h2">Compartir un recurso</h3>
+            <h3 className="ci-h2">{t("Compartir un recurso")}</h3>
             <form className="ci-form" onSubmit={guardarRecurso}>
               <label className="ci-campo">
-                <span>Curso</span>
+                <span>{t("Curso")}</span>
                 <select className="ci-input" value={cursoRec} onChange={(e) => setCursoRec(e.target.value)}>
-                  <option value="">Elige un curso</option>
+                  <option value="">{t("Elige un curso")}</option>
                   {misCursos.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.nombre} · {c.nivel}° {c.grupo}
@@ -537,11 +539,11 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 </select>
               </label>
               <label className="ci-campo">
-                <span>Título</span>
+                <span>{t("Título")}</span>
                 <input className="ci-input" value={tituloRec} onChange={(e) => setTituloRec(e.target.value)} />
               </label>
               <label className="ci-campo">
-                <span>Archivo (PDF, imagen, Word; máx. 10 MB)</span>
+                <span>{t("Archivo (PDF, imagen, Word; máx. 10 MB)")}</span>
                 <input
                   className="ci-input"
                   type="file"
@@ -549,7 +551,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 />
               </label>
               <label className="ci-campo">
-                <span>o Enlace (Drive, YouTube, etc.)</span>
+                <span>{t("o Enlace (Drive, YouTube, etc.)")}</span>
                 <input
                   className="ci-input"
                   type="url"
@@ -560,19 +562,19 @@ export default function Profesor({ perfil, onSalir }: Props) {
                 />
               </label>
               <label className="ci-campo">
-                <span>Descripción (opcional)</span>
+                <span>{t("Descripción (opcional)")}</span>
                 <input className="ci-input" value={descRec} onChange={(e) => setDescRec(e.target.value)} />
               </label>
               {mensajeRec && <p className="ci-ok">{mensajeRec}</p>}
               {errorRec && <p className="ci-error">{errorRec}</p>}
               <button className="ci-btn bloque" type="submit" disabled={subiendo}>
-                {subiendo ? "Subiendo..." : "Publicar recurso"}
+                {subiendo ? t("Subiendo...") : t("Publicar recurso")}
               </button>
             </form>
           </section>
 
           <div className="ci-h-fila">
-            <h3>Mis recursos</h3>
+            <h3>{t("Mis recursos")}</h3>
           </div>
           <RecursosVista recursos={misRecursos} cursos={cursos} onEliminar={quitarRecurso} />
         </>
@@ -581,12 +583,12 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {/* AVISOS */}
       {vista === "avisos" && !cargando && (
         <>
-          <h2 className="ci-h">Avisos</h2>
+          <h2 className="ci-h">{t("Avisos")}</h2>
           <FormAviso autor={perfil.nombre} onPublicado={recargarGeneral} />
           <div className="ci-h-fila">
-            <h3>Mis publicaciones</h3>
+            <h3>{t("Mis publicaciones")}</h3>
           </div>
-          {misAvisos.length === 0 && <p className="ci-vacio">Aún no has publicado avisos.</p>}
+          {misAvisos.length === 0 && <p className="ci-vacio">{t("Aún no has publicado avisos.")}</p>}
           {misAvisos.map((a) => (
             <TarjetaAviso key={a.id} aviso={a} onAbrir={abrirAviso} mostrarNiveles />
           ))}
