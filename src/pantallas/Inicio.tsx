@@ -168,7 +168,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
   return (
     <Carcasa
       perfil={perfil}
-      textoBanner="Bienvenido a Campus CTP Acosta. Aquí puedes acceder rápidamente a tus herramientas y gestionar todo en un solo lugar."
+      textoBanner="Bienvenido a CTP Acosta. Accede rápido a tus herramientas y gestiona todo en un solo lugar."
       botonBanner={{ etiqueta: "Ir a Mis notas", destino: "notas" }}
       pestanas={pestanas}
       inferior={inferior}
