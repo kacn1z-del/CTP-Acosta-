@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { aBraille, descargarBRF } from "../lib/braille";
+import { aBraille, descargarBRF, simbolosSinConvertir } from "../lib/braille";
 import { useIdioma } from "../lib/idiomas";
 import AyudaLectorPantalla from "./AyudaLectorPantalla";
 
@@ -13,7 +13,9 @@ export default function BrailleModal({
   const { t } = useIdioma();
   const [texto, setTexto] = useState(textoInicial);
   const [copiado, setCopiado] = useState(false);
-  const braille = aBraille(texto);
+  const [matematico, setMatematico] = useState(false);
+  const braille = aBraille(texto, { matematico });
+  const sinConvertir = matematico ? simbolosSinConvertir(texto) : [];
 
   useEffect(() => {
     function alTecla(e: KeyboardEvent) {
@@ -54,6 +56,21 @@ export default function BrailleModal({
             onChange={(e) => setTexto(e.target.value)}
           />
         </label>
+        <label className="ci-check">
+          <input type="checkbox" checked={matematico} onChange={(e) => setMatematico(e.target.checked)} />
+          <span>{t("Modo matemático (borrador)")}</span>
+        </label>
+        {matematico && (
+          <p className="ci-cuenta" role="note">
+            {t("Convierte + − × ÷ = y números. Fracciones, potencias, raíces y otros símbolos aún no se convierten. Pide a una persona especialista en braille matemático que lo revise.")}
+            {sinConvertir.length > 0 && (
+              <>
+                {" "}
+                {t("Sin convertir en este texto:")} <b>{sinConvertir.join(" ")}</b>
+              </>
+            )}
+          </p>
+        )}
         <p className="ci-cuenta">{t("Braille")}</p>
         <div className="ci-braille" aria-label={t("Texto en braille")} lang="es">
           {braille || "⠀"}
