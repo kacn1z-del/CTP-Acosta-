@@ -1,7 +1,7 @@
 import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from "firebase/firestore";
 import { db } from "./firebase";
 
-export type CodigoIdioma = "es" | "bribri" | "cabecar" | "ngabere" | "maleku" | "boruca" | "naso";
+export type CodigoIdioma = "es" | "en" | "bribri" | "cabecar" | "ngabere" | "maleku" | "boruca" | "naso";
 
 // Hash corto y estable para armar el ID del documento a partir de la frase en español.
 function hash(texto: string): string {
