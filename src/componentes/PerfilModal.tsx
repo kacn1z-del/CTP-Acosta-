@@ -55,7 +55,7 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
     <>
       <div className="ci-velo" onClick={onCerrar} />
       <div className="ci-modal" role="dialog" aria-label={t("Mi perfil")}>
-        <button className="ci-masc-cerrar" aria-label="Cerrar" onClick={onCerrar}>
+        <button className="ci-masc-cerrar" aria-label={t("Cerrar")} onClick={onCerrar} autoFocus>
           <i className="fa-solid fa-xmark" />
         </button>
         <h2 className="ci-h2">{t("Mi perfil")}</h2>
@@ -90,6 +90,7 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
             className="ci-input"
             type="password"
             autoComplete="current-password"
+            aria-label={t("Contraseña actual")}
             placeholder={t("Contraseña actual")}
             value={actual}
             onChange={(e) => setActual(e.target.value)}
@@ -99,6 +100,7 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
             className="ci-input"
             type="password"
             autoComplete="new-password"
+            aria-label={t("Nueva contraseña")}
             placeholder={t("Nueva contraseña")}
             value={nueva}
             onChange={(e) => setNueva(e.target.value)}
@@ -108,6 +110,7 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
             className="ci-input"
             type="password"
             autoComplete="new-password"
+            aria-label={t("Repite la nueva contraseña")}
             placeholder={t("Repite la nueva contraseña")}
             value={repetir}
             onChange={(e) => setRepetir(e.target.value)}
