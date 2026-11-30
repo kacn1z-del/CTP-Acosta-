@@ -1,4 +1,4 @@
-export type Rol = "estudiante" | "profesor" | "administrativo" | "encargado";
+export type Rol = "estudiante" | "profesor" | "administrativo" | "encargado" | "chofer";
 
 export type Nivel = 7 | 8 | 9 | 10 | 11 | 12;
 
@@ -12,6 +12,7 @@ export interface Usuario {
   nivel?: Nivel;
   grupo?: string; // ej: "11-2"
   encargadoCorreo?: string;
+  rutaId?: string; // solo choferes: la ruta que manejan
 }
 
 export interface Curso {
@@ -95,4 +96,16 @@ export interface Mensaje {
   texto: string;
   fecha: string; // ISO
   leido: boolean;
+}
+
+export interface Ruta {
+  id: string;
+  nombre: string;
+  empresa: string;
+  placa: string;
+  chofer: string;
+  telefono?: string;
+  recorrido?: string; // descripción de paradas y horarios
+  enRecorrido?: boolean;
+  ubicacion?: { lat: number; lng: number; fecha: string }; // fecha ISO de la última señal
 }
