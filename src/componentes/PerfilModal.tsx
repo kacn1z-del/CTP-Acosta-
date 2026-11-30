@@ -112,8 +112,8 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
             onChange={(e) => setRepetir(e.target.value)}
             required
           />
-          {mensaje && <p className="ci-ok">{mensaje}</p>}
-          {error && <p className="ci-error">{error}</p>}
+          {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
+          {error && <p className="ci-error" role="alert">{error}</p>}
           <button className="ci-btn bloque" type="submit" disabled={enviando}>
             {enviando ? t("Guardando...") : t("Guardar contraseña")}
           </button>
