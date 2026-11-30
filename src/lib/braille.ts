@@ -22,7 +22,30 @@ const SIGNO_NUMERO = "⠼";
 const SIGNO_MAYUSCULA = "⠠";
 const SIGNO_LETRA = "⠰"; // letra a–j justo después de un número
 
-export function aBraille(texto: string): string {
+// Signos matemáticos básicos (borrador del Código Matemático Unificado). Deben ser revisados por una persona especialista.
+const OPERADORES: Record<string, string> = {
+  "+": "⠖",
+  "−": "⠤",
+  "×": "⠦",
+  "*": "⠦",
+  "÷": "⠲",
+  "=": "⠶",
+};
+
+export type OpcionesBraille = { matematico?: boolean };
+
+// Símbolos del texto que todavía no se convierten (en modo matemático), para avisar a la persona.
+export function simbolosSinConvertir(texto: string): string[] {
+  const conocidos = new Set(Object.keys(PUNTUACION).concat(Object.keys(OPERADORES), ['"', " ", "\n", "\r", "\t"]));
+  const sin = new Set<string>();
+  for (const ch of texto) {
+    if (/\p{L}/u.test(ch) || DIGITOS[ch] || conocidos.has(ch)) continue;
+    sin.add(ch);
+  }
+  return Array.from(sin);
+}
+
+export function aBraille(texto: string, opciones: OpcionesBraille = {}): string {
   let salida = "";
   let enNumero = false;
   let abreComilla = true;
@@ -54,6 +77,9 @@ export function aBraille(texto: string): string {
         if (!enNumero) salida += SIGNO_NUMERO;
         salida += DIGITOS[ch];
         enNumero = true;
+      } else if (opciones.matematico && OPERADORES[ch]) {
+        salida += OPERADORES[ch];
+        enNumero = false;
       } else if (ch === '"') {
         salida += abreComilla ? "⠦" : "⠴";
         abreComilla = !abreComilla;
