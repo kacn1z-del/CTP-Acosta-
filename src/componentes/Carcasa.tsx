@@ -3,6 +3,7 @@ import type { Usuario } from "../types";
 import Mascota from "./Mascota";
 import PerfilModal from "./PerfilModal";
 import SelectorIdioma from "./SelectorIdioma";
+import BrailleModal from "./BrailleModal";
 import { useIdioma } from "../lib/idiomas";
 import "../estilos-inicio.css";
 
@@ -49,7 +50,11 @@ type Props = {
 
 function Globito({ n }: { n?: number }) {
   if (!n) return null;
-  return <span className="ci-badge">{n > 99 ? "99+" : n}</span>;
+  return (
+    <span className="ci-badge">
+      {n > 99 ? "99+" : n}
+    </span>
+  );
 }
 
 export default function Carcasa({
@@ -68,6 +73,7 @@ export default function Carcasa({
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [opcionesAbiertas, setOpcionesAbiertas] = useState(false);
   const [perfilAbierto, setPerfilAbierto] = useState(false);
+  const [brailleAbierto, setBrailleAbierto] = useState(false);
 
   function ir(id: string) {
     setMenuAbierto(false);
@@ -108,6 +114,14 @@ export default function Carcasa({
                   <i className="fa-regular fa-user" /> {t("Mi perfil")}
                 </button>
                 <SelectorIdioma />
+                <button
+                  onClick={() => {
+                    setOpcionesAbiertas(false);
+                    setBrailleAbierto(true);
+                  }}
+                >
+                  <i className="fa-solid fa-braille" /> {t("Braille")}
+                </button>
                 <button onClick={onSalir}>
                   <i className="fa-solid fa-right-from-bracket" /> {t("Cerrar sesión")}
                 </button>
@@ -118,7 +132,7 @@ export default function Carcasa({
           <TituloAnimado />
         </header>
 
-        <div className="ci-cuerpo">
+        <main className="ci-cuerpo">
           {mostrarBanner && (
             <section className="ci-banner con-foto">
               <button className="ci-banner-lapiz" aria-label="Mi perfil" onClick={() => setPerfilAbierto(true)}>
@@ -139,6 +153,7 @@ export default function Carcasa({
               <button
                 key={p.id}
                 className={`ci-tab${vista === p.id ? " activa" : ""}`}
+                aria-current={vista === p.id ? "page" : undefined}
                 onClick={() => ir(p.id)}
               >
                 <i className={p.icono} /> {t(p.etiqueta)}
@@ -149,7 +164,7 @@ export default function Carcasa({
           <hr className="ci-sep" />
 
           {children}
-        </div>
+        </main>
       </div>
 
       <Mascota nombre={perfil.nombre} atajos={pestanas} onIr={ir} />
@@ -160,7 +175,8 @@ export default function Carcasa({
             <button
               key={i.id}
               className={vista === i.id ? "activa" : ""}
-              aria-label={t(i.etiqueta)}
+              aria-current={vista === i.id ? "page" : undefined}
+              aria-label={i.contador ? `${t(i.etiqueta)} (${i.contador})` : t(i.etiqueta)}
               onClick={() => ir(i.id)}
             >
               <i className={i.icono} />
@@ -199,6 +215,14 @@ export default function Carcasa({
               <i className="fa-regular fa-user" /> {t("Mi perfil")}
             </button>
             <SelectorIdioma />
+            <button
+              onClick={() => {
+                setMenuAbierto(false);
+                setBrailleAbierto(true);
+              }}
+            >
+              <i className="fa-solid fa-braille" /> {t("Braille")}
+            </button>
             <button onClick={onSalir}>
               <i className="fa-solid fa-right-from-bracket" /> {t("Cerrar sesión")}
             </button>
@@ -206,6 +230,7 @@ export default function Carcasa({
         </>
       )}
 
+      {brailleAbierto && <BrailleModal onCerrar={() => setBrailleAbierto(false)} />}
       {perfilAbierto && <PerfilModal perfil={perfil} onCerrar={() => setPerfilAbierto(false)} />}
     </div>
   );
