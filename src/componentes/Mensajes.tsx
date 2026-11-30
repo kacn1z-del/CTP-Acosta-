@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Mensaje, Usuario } from "../types";
 import { useIdioma } from "../lib/idiomas";
 import AccionesAccesibles from "./AccionesAccesibles";
@@ -7,7 +7,7 @@ import {
   marcarLeido,
   obtenerDestinatarios,
   obtenerEnviados,
-  obtenerRecibidos, MAX_ADJUNTOS } from "../lib/campus";
+  obtenerRecibidos, MAX_ADJUNTOS, MAX_ADJUNTO_MB } from "../lib/campus";
 
 type Pestana = "recibidos" | "enviados" | "nuevo";
 
@@ -43,6 +43,13 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
   const [asunto, setAsunto] = useState("");
   const [texto, setTexto] = useState("");
   const [archivos, setArchivos] = useState<File[]>([]);
+  const [menuAdjuntar, setMenuAdjuntar] = useState(false);
+  const [pistaTexto, setPistaTexto] = useState(false);
+  const entradaArchivo = useRef<HTMLInputElement>(null);
+  const entradaFototeca = useRef<HTMLInputElement>(null);
+  const entradaCamara = useRef<HTMLInputElement>(null);
+  const entradaDocumento = useRef<HTMLInputElement>(null);
+  const cuadroMensaje = useRef<HTMLTextAreaElement>(null);
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
 
@@ -90,12 +97,24 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
     }
   }
 
-  function agregarArchivos(lista: FileList | null) {
+  // Para "Escanear documento" el nombre del archivo dice que es un documento.
+  function agregarDocumento(lista: FileList | null) {
+    if (!lista) return;
+    const renombrados = Array.from(lista).map(
+      (f, i) =>
+        new File([f], `documento_${new Date().toISOString().slice(0, 10)}_${i + 1}.${f.type.split("/")[1] || "jpg"}`, {
+          type: f.type,
+        })
+    );
+    agregarArchivos(renombrados);
+  }
+
+  function agregarArchivos(lista: FileList | File[] | null) {
     if (!lista) return;
     setError(null);
     const nuevos = [...archivos, ...Array.from(lista)];
     if (nuevos.length > MAX_ADJUNTOS) {
-      setError(`Puedes adjuntar hasta ${MAX_ADJUNTOS} archivos por mensaje.`);
+      setError(`Puedes adjuntar hasta ${MAX_ADJUNTOS} archivos por mensaje (máx. ${MAX_ADJUNTO_MB} MB cada uno).`);
     }
     setArchivos(nuevos.slice(0, MAX_ADJUNTOS));
   }
@@ -154,7 +173,9 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
           {abierto.adjuntos && abierto.adjuntos.length > 0 && (
             <div className="ci-adjuntos">
               {abierto.adjuntos.map((a) =>
-                a.tipo.startsWith("image/") ? (
+                a.tipo.startsWith("video/") ? (
+                  <video key={a.ruta} src={a.url} controls preload="metadata" aria-label={a.nombre} />
+                ) : a.tipo.startsWith("image/") ? (
                   <a key={a.ruta} href={a.url} target="_blank" rel="noopener noreferrer">
                     <img src={a.url} alt={a.nombre} loading="lazy" />
                   </a>
@@ -289,6 +310,7 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
             <label className="ci-campo">
               <span>{t("Mensaje")}</span>
               <textarea
+                ref={cuadroMensaje}
                 className="ci-input"
                 rows={6}
                 value={texto}
@@ -296,30 +318,52 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
               />
             </label>
             <div className="ci-adjuntar">
-              {[
-                { clave: "archivo", icono: "fa-solid fa-paperclip", texto: "Adjuntar archivo", accept: undefined, capture: undefined },
-                { clave: "fototeca", icono: "fa-regular fa-image", texto: "Fototeca", accept: "image/*,video/*", capture: undefined },
-                { clave: "camara", icono: "fa-solid fa-camera", texto: "Tomar foto o grabar video", accept: "image/*,video/*", capture: "environment" as const },
-              ].map((o) => (
-                <label className="ci-btn-sec" key={o.clave}>
-                  <i className={o.icono} /> {t(o.texto)}
-                  <input
-                    type="file"
-                    accept={o.accept}
-                    capture={o.capture}
-                    multiple={o.clave !== "camara"}
-                    hidden
-                    onChange={(e) => {
-                      agregarArchivos(e.target.files);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
-              ))}
+              <button
+                type="button"
+                className="ci-btn-sec"
+                aria-haspopup="menu"
+                aria-expanded={menuAdjuntar}
+                onClick={() => setMenuAdjuntar((v) => !v)}
+              >
+                <i className="fa-solid fa-paperclip" /> {t("Adjuntar")}
+              </button>
             </div>
-            <p className="ci-cuenta">
-              {t("En el iPhone, «Adjuntar archivo» también ofrece «Escanear documento». Para escribir con la cámara, toca el cuadro del mensaje y elige «Escanear texto».")}
-            </p>
+            {menuAdjuntar && (
+              <div className="ci-menu-adjuntar" role="menu">
+                <button type="button" role="menuitem" onClick={() => { setMenuAdjuntar(false); entradaArchivo.current?.click(); }}>
+                  <i className="fa-regular fa-file" /> {t("Adjuntar archivo")}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuAdjuntar(false);
+                    setPistaTexto(true);
+                    cuadroMensaje.current?.focus();
+                  }}
+                >
+                  <i className="fa-solid fa-text-width" /> {t("Escanear texto")}
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setMenuAdjuntar(false); entradaDocumento.current?.click(); }}>
+                  <i className="fa-solid fa-file-lines" /> {t("Escanear documento")}
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setMenuAdjuntar(false); entradaFototeca.current?.click(); }}>
+                  <i className="fa-regular fa-images" /> {t("Fototeca")}
+                </button>
+                <button type="button" role="menuitem" onClick={() => { setMenuAdjuntar(false); entradaCamara.current?.click(); }}>
+                  <i className="fa-solid fa-camera" /> {t("Tomar foto o grabar video")}
+                </button>
+              </div>
+            )}
+            {pistaTexto && (
+              <p className="ci-cuenta" role="status">
+                {t("Para escanear texto con la cámara: toca el cuadro del mensaje, mantén presionado y elige «Escanear texto» (iPhone).")}
+              </p>
+            )}
+            <input ref={entradaArchivo} type="file" multiple style={{ display: "none" }} onChange={(e) => { agregarArchivos(e.target.files); e.target.value = ""; }} />
+            <input ref={entradaFototeca} type="file" accept="image/*,video/*" multiple style={{ display: "none" }} onChange={(e) => { agregarArchivos(e.target.files); e.target.value = ""; }} />
+            <input ref={entradaCamara} type="file" accept="image/*,video/*" capture="environment" style={{ display: "none" }} onChange={(e) => { agregarArchivos(e.target.files); e.target.value = ""; }} />
+            <input ref={entradaDocumento} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={(e) => { agregarDocumento(e.target.files); e.target.value = ""; }} />
             {archivos.map((a, i) => (
               <div className="ci-adjunto-sel" key={`${a.name}-${i}`}>
                 <i className={a.type.startsWith("image/") ? "fa-regular fa-image" : a.type.startsWith("video/") ? "fa-solid fa-film" : "fa-regular fa-file"} />
