@@ -243,4 +243,8 @@ export const INGLES: Record<string, string> = {
   "Abrir ajustes de accesibilidad": "Open accessibility settings",
   "Los nombres de los menús pueden variar un poco según el modelo del teléfono.": "Menu names may vary slightly depending on the phone model.",
   "Imprimir en braille (.brf)": "Print in braille (.brf)",
+  "Foto de la fototeca": "Photo from your library",
+  "Archivo": "File",
+  "Quitar": "Remove",
+  "Tiene archivos adjuntos": "Has attachments",
 };
