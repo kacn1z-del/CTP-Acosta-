@@ -76,8 +76,8 @@ export default function PasarLista({ curso }: { curso: Curso }) {
         <input className="ci-input" type="date" value={fecha} max={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
       </label>
       {cargando && <p className="ci-vacio">{t("Cargando estudiantes...")}</p>}
-      {error && <p className="ci-error">{error}</p>}
-      {mensaje && <p className="ci-ok">{mensaje}</p>}
+      {error && <p className="ci-error" role="alert">{error}</p>}
+      {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
       {!cargando && estudiantes.length === 0 && !error && (
         <p className="ci-vacio">{t("No hay estudiantes registrados para este curso.")}</p>
       )}
