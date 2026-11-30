@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Rol, Usuario } from "../types";
 import { cambiarClave } from "../lib/auth";
+import { useIdioma } from "../lib/idiomas";
 
 const ETIQUETA_ROL: Record<Rol, string> = {
   estudiante: "Estudiante",
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export default function PerfilModal({ perfil, onCerrar }: Props) {
+  const { t } = useIdioma();
   const [actual, setActual] = useState("");
   const [nueva, setNueva] = useState("");
   const [repetir, setRepetir] = useState("");
@@ -51,27 +53,27 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
   return (
     <>
       <div className="ci-velo" onClick={onCerrar} />
-      <div className="ci-modal" role="dialog" aria-label="Mi perfil">
+      <div className="ci-modal" role="dialog" aria-label={t("Mi perfil")}>
         <button className="ci-masc-cerrar" aria-label="Cerrar" onClick={onCerrar}>
           <i className="fa-solid fa-xmark" />
         </button>
-        <h2 className="ci-h2">Mi perfil</h2>
+        <h2 className="ci-h2">{t("Mi perfil")}</h2>
         <div className="ci-datos" style={{ marginTop: 0 }}>
           <div>
-            <small>Nombre</small>
+            <small>{t("Nombre")}</small>
             <b>{perfil.nombre}</b>
           </div>
           <div>
-            <small>Correo</small>
+            <small>{t("Correo")}</small>
             <b>{perfil.correo}</b>
           </div>
           <div>
-            <small>Rol</small>
-            <b>{ETIQUETA_ROL[perfil.rol]}</b>
+            <small>{t("Rol")}</small>
+            <b>{t(ETIQUETA_ROL[perfil.rol])}</b>
           </div>
           {perfil.nivel && (
             <div>
-              <small>Nivel</small>
+              <small>{t("Nivel")}</small>
               <b>
                 {perfil.nivel}°{perfil.grupo ? ` · Grupo ${perfil.grupo}` : ""}
               </b>
@@ -80,14 +82,14 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
         </div>
 
         <h3 className="ci-h2" style={{ marginTop: 20, fontSize: "1.05rem" }}>
-          Cambiar contraseña
+          {t("Cambiar contraseña")}
         </h3>
         <form className="ci-form" onSubmit={enviar}>
           <input
             className="ci-input"
             type="password"
             autoComplete="current-password"
-            placeholder="Contraseña actual"
+            placeholder={t("Contraseña actual")}
             value={actual}
             onChange={(e) => setActual(e.target.value)}
             required
@@ -96,7 +98,7 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
             className="ci-input"
             type="password"
             autoComplete="new-password"
-            placeholder="Nueva contraseña"
+            placeholder={t("Nueva contraseña")}
             value={nueva}
             onChange={(e) => setNueva(e.target.value)}
             required
@@ -105,7 +107,7 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
             className="ci-input"
             type="password"
             autoComplete="new-password"
-            placeholder="Repite la nueva contraseña"
+            placeholder={t("Repite la nueva contraseña")}
             value={repetir}
             onChange={(e) => setRepetir(e.target.value)}
             required
@@ -113,7 +115,7 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
           {mensaje && <p className="ci-ok">{mensaje}</p>}
           {error && <p className="ci-error">{error}</p>}
           <button className="ci-btn bloque" type="submit" disabled={enviando}>
-            {enviando ? "Guardando..." : "Guardar contraseña"}
+            {enviando ? t("Guardando...") : t("Guardar contraseña")}
           </button>
         </form>
       </div>
