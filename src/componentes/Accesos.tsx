@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useIdioma } from "../lib/idiomas";
 import { cargarFavoritosNube, guardarFavoritosNube } from "../lib/favoritos";
 import type { ItemNav } from "./Carcasa";
 
@@ -31,6 +32,7 @@ function leerFavoritos(uid: string, accesos: Acceso[]): string[] {
 }
 
 export default function Accesos({ uid, accesos, onIr }: Props) {
+  const { t } = useIdioma();
   const [favoritos, setFavoritos] = useState<string[]>(() => leerFavoritos(uid, accesos));
   const [busqueda, setBusqueda] = useState("");
   const [filtro, setFiltro] = useState<"todos" | Categoria>("todos");
@@ -86,7 +88,7 @@ export default function Accesos({ uid, accesos, onIr }: Props) {
           <i className={a.icono} />
         </span>
         <span className="nom">
-          {a.etiqueta}
+          {t(a.etiqueta)}
           {a.contador ? ` (${a.contador})` : ""}
         </span>
         <button
@@ -106,22 +108,22 @@ export default function Accesos({ uid, accesos, onIr }: Props) {
   return (
     <>
       <h2 className="ci-h">
-        <i className="fa-solid fa-star" /> Favoritos
+        <i className="fa-solid fa-star" /> {t("Favoritos")}
       </h2>
       {listaFavoritos.length === 0 ? (
-        <p className="ci-vacio">Toca la estrella de un acceso para agregarlo aquí.</p>
+        <p className="ci-vacio">{t("Toca la estrella de un acceso para agregarlo aquí.")}</p>
       ) : (
         <div className="ci-grid">{listaFavoritos.map((a) => tarjeta(a, true))}</div>
       )}
 
       <h2 className="ci-h" style={{ marginTop: 26 }}>
-        Más accesos
+        {t("Más accesos")}
       </h2>
       <label className="ci-buscar">
         <i className="fa-solid fa-magnifying-glass" />
         <input
           type="search"
-          placeholder="Buscar un acceso"
+          placeholder={t("Buscar un acceso")}
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
@@ -139,11 +141,11 @@ export default function Accesos({ uid, accesos, onIr }: Props) {
             className={`ci-chip${filtro === valor ? " activa" : ""}`}
             onClick={() => setFiltro(valor)}
           >
-            {texto}
+            {t(texto)}
           </button>
         ))}
       </div>
-      <p className="ci-cuenta">{masAccesos.length} accesos disponibles</p>
+      <p className="ci-cuenta">{masAccesos.length} {t("accesos disponibles")}</p>
       {masAccesos.length > 0 && (
         <div className="ci-grid" style={{ marginTop: 14 }}>
           {masAccesos.map((a) => tarjeta(a, false))}
