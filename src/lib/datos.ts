@@ -9,6 +9,7 @@ export type Preregistro = {
   nivel?: Nivel;
   grupo?: string;
   encargadoCorreo?: string;
+  rutaId?: string;
 };
 
 export async function obtenerPerfil(uid: string): Promise<Usuario | null> {
