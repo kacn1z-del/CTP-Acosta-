@@ -12,7 +12,7 @@ const SLIDES = [
     imagen: "/img/s5.png",
     titulo: "Facilita los pagos desde cualquier lugar",
     texto:
-      "Con Campus Pay padres y estudiantes pueden pagar en línea de forma segura, rápida y sin filas.",
+      "Con el pago en línea, padres y estudiantes pueden pagar en línea de forma segura, rápida y sin filas.",
     enlace: "https://hola.cloudcampuspro.com/pay",
     boton: "¡Más información!",
   },
@@ -28,7 +28,7 @@ const SLIDES = [
     imagen: "/img/s6.png",
     titulo: "Comunicación efectiva con tu comunidad educativa",
     texto:
-      "Activa Campus Chat y mantén a estudiantes, docentes y padres siempre informados en tiempo real.",
+      "Activa el chat y mantén a estudiantes, docentes y padres siempre informados en tiempo real.",
     enlace: "https://hola.cloudcampuspro.com/chat",
     boton: "Solicita la activación",
   },
