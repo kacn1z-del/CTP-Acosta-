@@ -195,8 +195,8 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
         </button>
       </div>
 
-      {error && <p className="ci-error">{error}</p>}
-      {mensaje && <p className="ci-ok">{mensaje}</p>}
+      {error && <p className="ci-error" role="alert">{error}</p>}
+      {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
       {cargando && <p className="ci-vacio">{t("Cargando mensajes...")}</p>}
 
       {pestana !== "nuevo" && !cargando && lista.length === 0 && (
