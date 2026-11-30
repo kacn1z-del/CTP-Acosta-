@@ -1365,3 +1365,48 @@ textarea.ci-input {
     animation: none;
   }
 }
+
+/* ===== Idiomas y diccionario ===== */
+.sr-solo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sel-idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f2447;
+}
+.sel-idioma select {
+  border: 1.5px solid #dbe6f3;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f2447;
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 10px;
+  max-width: 200px;
+}
+.sel-idioma.en-login {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+.ci-menu-op .sel-idioma,
+.ci-drawer .sel-idioma {
+  padding: 10px 16px;
+}
+.ci-fila-trad {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+.ci-fila-trad .ci-input {
+  flex: 1;
+  min-width: 0;
+}
