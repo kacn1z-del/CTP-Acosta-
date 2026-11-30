@@ -1620,3 +1620,20 @@ textarea.ci-input {
   max-width: 100%;
   border-radius: 14px;
 }
+
+/* Enlace "Saltar al contenido": solo se ve al navegar con teclado o lector de pantalla */
+.ci-saltar {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  background: #0a66d4;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 800;
+  z-index: 100;
+  text-decoration: none;
+}
+.ci-saltar:focus {
+  top: 12px;
+}
