@@ -281,12 +281,13 @@ export async function obtenerEnviados(uid: string): Promise<Mensaje[]> {
 }
 
 export const MAX_ADJUNTOS = 3;
+export const MAX_ADJUNTO_MB = 25;
 
 async function subirAdjuntos(uid: string, archivos: File[]): Promise<Adjunto[]> {
   const subidos: Adjunto[] = [];
   for (const [i, archivo] of archivos.entries()) {
-    if (archivo.size > MAX_ARCHIVO_MB * 1024 * 1024) {
-      throw new Error(`"${archivo.name}" supera ${MAX_ARCHIVO_MB} MB.`);
+    if (archivo.size > MAX_ADJUNTO_MB * 1024 * 1024) {
+      throw new Error(`"${archivo.name}" supera ${MAX_ADJUNTO_MB} MB.`);
     }
     const limpio = archivo.name.replace(/[^\w.\-]+/g, "_");
     const ruta = `mensajes/${uid}/${Date.now()}_${i}_${limpio}`;
