@@ -1342,6 +1342,7 @@ textarea.ci-input {
 .ci-palabra {
   display: inline-block;
   white-space: nowrap;
+  margin: 0 0.14em;
 }
 .ci-letra {
   display: inline-block;
