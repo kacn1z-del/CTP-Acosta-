@@ -86,10 +86,13 @@ export default function Carcasa({
 
   return (
     <div className="ci">
+      <a className="ci-saltar" href="#contenido">
+        {t("Saltar al contenido")}
+      </a>
       <div className="ci-col">
         <header className="ci-top">
           <div className="ci-barra">
-            <button className="ci-icon-btn" aria-label="Menú" onClick={() => setMenuAbierto(true)}>
+            <button className="ci-icon-btn" aria-label={t("Menú")} onClick={() => setMenuAbierto(true)}>
               <i className="fa-solid fa-bars" />
             </button>
             <div className="ci-marca">
@@ -131,7 +134,7 @@ export default function Carcasa({
           <TituloAnimado />
         </header>
 
-        <main className="ci-cuerpo">
+        <main className="ci-cuerpo" id="contenido" tabIndex={-1}>
           {mostrarBanner && (
             <section className="ci-banner con-foto">
               <button className="ci-banner-lapiz" aria-label="Mi perfil" onClick={() => setPerfilAbierto(true)}>
