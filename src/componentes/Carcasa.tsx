@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import type { Usuario } from "../types";
 import Mascota from "./Mascota";
 import PerfilModal from "./PerfilModal";
+import SelectorIdioma from "./SelectorIdioma";
+import { useIdioma } from "../lib/idiomas";
 import "../estilos-inicio.css";
 
 const NOMBRE_COLEGIO = "Colegio Técnico Profesional de Acosta";
@@ -62,6 +64,7 @@ export default function Carcasa({
   onSalir,
   children,
 }: Props) {
+  const { t } = useIdioma();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [opcionesAbiertas, setOpcionesAbiertas] = useState(false);
   const [perfilAbierto, setPerfilAbierto] = useState(false);
@@ -102,10 +105,11 @@ export default function Carcasa({
                     setPerfilAbierto(true);
                   }}
                 >
-                  <i className="fa-regular fa-user" /> Mi perfil
+                  <i className="fa-regular fa-user" /> {t("Mi perfil")}
                 </button>
+                <SelectorIdioma />
                 <button onClick={onSalir}>
-                  <i className="fa-solid fa-right-from-bracket" /> Cerrar sesión
+                  <i className="fa-solid fa-right-from-bracket" /> {t("Cerrar sesión")}
                 </button>
               </div>
             )}
@@ -120,11 +124,11 @@ export default function Carcasa({
               <button className="ci-banner-lapiz" aria-label="Mi perfil" onClick={() => setPerfilAbierto(true)}>
                 <i className="fa-solid fa-pencil" />
               </button>
-              <h2>Hola, {nombreBanner}</h2>
-              <p>{textoBanner}</p>
+              <h2>{t("Hola")}, {nombreBanner}</h2>
+              <p>{t(textoBanner)}</p>
               {botonBanner && (
                 <button className="ci-btn" onClick={() => ir(botonBanner.destino)}>
-                  {botonBanner.etiqueta} <i className="fa-solid fa-arrow-right" />
+                  {t(botonBanner.etiqueta)} <i className="fa-solid fa-arrow-right" />
                 </button>
               )}
             </section>
@@ -137,7 +141,7 @@ export default function Carcasa({
                 className={`ci-tab${vista === p.id ? " activa" : ""}`}
                 onClick={() => ir(p.id)}
               >
-                <i className={p.icono} /> {p.etiqueta}
+                <i className={p.icono} /> {t(p.etiqueta)}
                 <Globito n={p.contador} />
               </button>
             ))}
@@ -156,7 +160,7 @@ export default function Carcasa({
             <button
               key={i.id}
               className={vista === i.id ? "activa" : ""}
-              aria-label={i.etiqueta}
+              aria-label={t(i.etiqueta)}
               onClick={() => ir(i.id)}
             >
               <i className={i.icono} />
@@ -182,7 +186,7 @@ export default function Carcasa({
             <hr />
             {lateral.map((i) => (
               <button key={i.id} onClick={() => ir(i.id)}>
-                <i className={i.icono} /> {i.etiqueta}
+                <i className={i.icono} /> {t(i.etiqueta)}
                 {i.contador ? <span className="ci-badge en-linea">{i.contador}</span> : null}
               </button>
             ))}
@@ -192,10 +196,11 @@ export default function Carcasa({
                 setPerfilAbierto(true);
               }}
             >
-              <i className="fa-regular fa-user" /> Mi perfil
+              <i className="fa-regular fa-user" /> {t("Mi perfil")}
             </button>
+            <SelectorIdioma />
             <button onClick={onSalir}>
-              <i className="fa-solid fa-right-from-bracket" /> Cerrar sesión
+              <i className="fa-solid fa-right-from-bracket" /> {t("Cerrar sesión")}
             </button>
           </aside>
         </>
