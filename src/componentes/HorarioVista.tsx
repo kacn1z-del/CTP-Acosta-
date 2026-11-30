@@ -1,5 +1,7 @@
 import type { Dia, Leccion } from "../types";
 import { useIdioma } from "../lib/idiomas";
+import BotonBRF from "./BotonBRF";
+import { textoHorario } from "../lib/textoBraille";
 
 export const DIAS: Dia[] = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
 
@@ -13,7 +15,7 @@ export function ordenarLecciones(lecciones: Leccion[]): Leccion[] {
     );
 }
 
-export default function HorarioVista({ lecciones }: { lecciones: Leccion[] }) {
+export default function HorarioVista({ lecciones, grupo }: { lecciones: Leccion[]; grupo?: string }) {
   const { t } = useIdioma();
   if (lecciones.length === 0) {
     return <p className="ci-vacio">{t("Aún no hay un horario cargado para tu grupo.")}</p>;
@@ -46,6 +48,7 @@ export default function HorarioVista({ lecciones }: { lecciones: Leccion[] }) {
           </section>
         );
       })}
+      <BotonBRF texto={textoHorario(lecciones, grupo)} nombre="horario.brf" />
     </>
   );
 }
