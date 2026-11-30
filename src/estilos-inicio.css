@@ -1436,3 +1436,70 @@ textarea.ci-input {
   margin-bottom: 12px;
   min-height: 64px;
 }
+
+.ci-acciones-acc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ===== Rutas de bus ===== */
+.ci-ruta-cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ci-ruta-cab .ci-h2 {
+  margin: 0;
+}
+.ci-estado-ruta {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ci-estado-ruta.activa {
+  background: #dcf5e6;
+  color: #12743c;
+}
+.ci-estado-ruta.sin {
+  background: #eef2f8;
+  color: var(--gris);
+}
+.ci-ruta-datos {
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+.ci-ruta-datos dt {
+  font-size: 0.8rem;
+  color: var(--gris);
+}
+.ci-ruta-datos dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ci-ruta-recorrido {
+  white-space: pre-wrap;
+  margin: 0 0 12px;
+  color: #1d3557;
+}
+.ci-mapa {
+  margin-top: 12px;
+}
+.ci-mapa iframe {
+  width: 100%;
+  height: 300px;
+  border: 1.5px solid var(--borde);
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+.ci-mapa a {
+  text-decoration: none;
+  display: inline-block;
+}
