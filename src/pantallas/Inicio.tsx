@@ -259,7 +259,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
               <p className="ci-cuenta" style={{ marginBottom: 14 }}>
                 Grupo {perfil.grupo}
               </p>
-              <HorarioVista lecciones={lecciones} />
+              <HorarioVista lecciones={lecciones} grupo={perfil.grupo} />
             </>
           )}
         </>
