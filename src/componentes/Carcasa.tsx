@@ -5,6 +5,7 @@ import PerfilModal from "./PerfilModal";
 import SelectorIdioma from "./SelectorIdioma";
 import BrailleModal from "./BrailleModal";
 import { useIdioma } from "../lib/idiomas";
+import { useTema } from "../lib/tema";
 import "../estilos-inicio.css";
 
 const NOMBRE_COLEGIO = "Colegio Técnico Profesional de Acosta";
@@ -69,6 +70,7 @@ export default function Carcasa({
   children,
 }: Props) {
   const { t } = useIdioma();
+  const { oscuro, alternar: alternarTema } = useTema();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [opcionesAbiertas, setOpcionesAbiertas] = useState(false);
   const [perfilAbierto, setPerfilAbierto] = useState(false);
@@ -124,7 +126,13 @@ export default function Carcasa({
                 >
                   <i className="fa-solid fa-braille" /> {t("Braille")}
                 </button>
-                <button onClick={onSalir}>
+                <button onClick={alternarTema}>
+                  <i className={oscuro ? "fa-solid fa-sun" : "fa-solid fa-moon"} /> {oscuro ? t("Modo claro") : t("Modo oscuro")}
+                </button>
+                <button onClick={alternarTema}>
+              <i className={oscuro ? "fa-solid fa-sun" : "fa-solid fa-moon"} /> {oscuro ? t("Modo claro") : t("Modo oscuro")}
+            </button>
+            <button onClick={onSalir}>
                   <i className="fa-solid fa-right-from-bracket" /> {t("Cerrar sesión")}
                 </button>
               </div>
@@ -165,7 +173,9 @@ export default function Carcasa({
           </nav>
           <hr className="ci-sep" />
 
-          {children}
+          <div key={vista} className="ci-vista">
+            {children}
+          </div>
         </main>
       </div>
 
