@@ -261,4 +261,6 @@ export const INGLES: Record<string, string> = {
   "Modo matemático (borrador)": "Math mode (draft)",
   "Convierte + − × ÷ = y números. Fracciones, potencias, raíces y otros símbolos aún no se convierten. Pide a una persona especialista en braille matemático que lo revise.": "Converts + − × ÷ = and numbers. Fractions, powers, roots and other symbols are not converted yet. Ask a braille math specialist to review it.",
   "Sin convertir en este texto:": "Not converted in this text:",
+  "Sugerir una palabra": "Suggest a word",
+  "Enviar sugerencia": "Send suggestion",
 };
