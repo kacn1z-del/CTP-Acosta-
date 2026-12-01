@@ -19,6 +19,7 @@ import HorarioVista from "../componentes/HorarioVista";
 import RecursosVista from "../componentes/RecursosVista";
 import Mensajes from "../componentes/Mensajes";
 import RutasVista from "../componentes/RutasVista";
+import Diccionario from "../componentes/Diccionario";
 import AsistenciaVista from "../componentes/AsistenciaVista";
 import { useAvisosNuevos } from "../lib/novedades";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
@@ -34,6 +35,7 @@ type Vista =
   | "asistencia"
   | "recursos"
   | "rutas"
+  | "diccionario"
   | "mensajes"
   | "carnet";
 
@@ -44,6 +46,7 @@ const HORARIOS: ItemNav = { id: "horarios", etiqueta: "Horarios", icono: "fa-sol
 const ASISTENCIA: ItemNav = { id: "asistencia", etiqueta: "Asistencia", icono: "fa-regular fa-calendar-check" };
 const RECURSOS: ItemNav = { id: "recursos", etiqueta: "Recursos", icono: "fa-regular fa-folder-open" };
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
+const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Publicaciones", icono: "fa-regular fa-newspaper" };
@@ -140,7 +143,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
   const idsMisCursos = new Set(misCursos.map((c) => c.id));
   const misRecursos = recursos.filter((r) => idsMisCursos.has(r.cursoId));
 
-  const pestanas = [INICIO, NOTAS, ASISTENCIA, CALENDARIO, HORARIOS, RECURSOS, RUTAS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const pestanas = [INICIO, NOTAS, ASISTENCIA, CALENDARIO, HORARIOS, RECURSOS, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }, CARNET];
   const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS_N];
   const lateral = [
     AVISOS_N,
@@ -148,6 +151,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
     CALENDARIO,
     RECURSOS,
     RUTAS,
+    DICC,
     { ...MENSAJES, contador: noLeidos },
     HORARIOS,
     NOTAS,
@@ -162,6 +166,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
     { ...HORARIOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RECURSOS, categoria: "academico", favoritoPorDefecto: false },
     { ...RUTAS, categoria: "general", favoritoPorDefecto: true },
+    { ...DICC, categoria: "general", favoritoPorDefecto: false },
     { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
     { ...CARNET, categoria: "general", favoritoPorDefecto: false },
   ];
@@ -272,6 +277,8 @@ export default function Inicio({ perfil, onSalir }: Props) {
           <RecursosVista recursos={misRecursos} cursos={cursos} />
         </>
       )}
+
+      {vista === "diccionario" && <Diccionario perfil={perfil} puedeEditar={false} />}
 
       {/* RUTAS DE BUS */}
       {vista === "rutas" && (
