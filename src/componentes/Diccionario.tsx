@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Usuario } from "../types";
 import { IDIOMAS_INDIGENAS, useIdioma, type CodigoIdioma } from "../lib/idiomas";
-import { guardarTraduccion, normalizar, obtenerTraducciones } from "../lib/traducciones";
+import {
+  aprobarSugerencia,
+  borrarSugerencia,
+  enviarSugerencia,
+  guardarTraduccion,
+  normalizar,
+  obtenerSugerencias,
+  obtenerTraducciones,
+  rechazarSugerencia,
+  type Sugerencia,
+} from "../lib/traducciones";
 import { FRASES } from "../lib/frases";
 
 type Props = {
@@ -18,6 +28,9 @@ export default function Diccionario({ perfil, puedeEditar }: Props) {
   const [busqueda, setBusqueda] = useState("");
   const [nuevoEs, setNuevoEs] = useState("");
   const [nuevoTr, setNuevoTr] = useState("");
+  const [sugerencias, setSugerencias] = useState<Sugerencia[]>([]);
+  const [sugEs, setSugEs] = useState("");
+  const [sugTr, setSugTr] = useState("");
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +38,12 @@ export default function Diccionario({ perfil, puedeEditar }: Props) {
     setCargando(true);
     try {
       setMapa(await obtenerTraducciones(c));
+      try {
+        setSugerencias(await obtenerSugerencias(c, puedeEditar ? null : perfil.uid));
+      } catch (e) {
+        console.error(e); // si las reglas de sugerencias aún no están, el diccionario sigue funcionando
+        setSugerencias([]);
+      }
     } catch (e) {
       console.error(e);
       setError("No se pudo cargar el diccionario.");
@@ -65,6 +84,60 @@ export default function Diccionario({ perfil, puedeEditar }: Props) {
     }
   }
 
+  async function sugerir(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMensaje(null);
+    if (!sugEs.trim() || !sugTr.trim()) {
+      setError("Escribe la palabra en español y su traducción.");
+      return;
+    }
+    try {
+      await enviarSugerencia(idioma, sugEs, sugTr, perfil.uid, perfil.nombre);
+      setSugEs("");
+      setSugTr("");
+      await cargar(idioma);
+      setMensaje("Enviada. Un profesor o administración la revisará.");
+    } catch (err) {
+      console.error(err);
+      setError("No se pudo enviar la sugerencia.");
+    }
+  }
+
+  async function aprobar(s: Sugerencia) {
+    setError(null);
+    setMensaje(null);
+    try {
+      await aprobarSugerencia(s, ediciones["sug_" + s.id] ?? s.texto, perfil.nombre);
+      await cargar(idioma);
+      if (idioma === idiomaApp) recargar();
+      setMensaje("Aprobada y publicada.");
+    } catch (err) {
+      console.error(err);
+      setError("No se pudo aprobar.");
+    }
+  }
+
+  async function rechazar(s: Sugerencia) {
+    try {
+      await rechazarSugerencia(s.id);
+      await cargar(idioma);
+    } catch (err) {
+      console.error(err);
+      setError("No se pudo rechazar.");
+    }
+  }
+
+  async function quitar(s: Sugerencia) {
+    try {
+      await borrarSugerencia(s.id);
+      await cargar(idioma);
+    } catch (err) {
+      console.error(err);
+      setError("No se pudo quitar.");
+    }
+  }
+
   function agregar(e: FormEvent) {
     e.preventDefault();
     if (!nuevoEs.trim() || !nuevoTr.trim()) {
@@ -95,8 +168,73 @@ export default function Diccionario({ perfil, puedeEditar }: Props) {
       {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
       {error && <p className="ci-error" role="alert">{error}</p>}
 
+      {!puedeEditar && (
+        <section className="ci-card">
+          <h3 className="ci-h2">Sugerir una palabra</h3>
+          <form className="ci-form" onSubmit={sugerir}>
+            <label className="ci-campo">
+              <span>En español</span>
+              <input className="ci-input" value={sugEs} onChange={(e) => setSugEs(e.target.value)} />
+            </label>
+            <label className="ci-campo">
+              <span>En {IDIOMAS_INDIGENAS.find((i) => i.codigo === idioma)?.nombre}</span>
+              <input className="ci-input" value={sugTr} onChange={(e) => setSugTr(e.target.value)} />
+            </label>
+            <button className="ci-btn bloque" type="submit">
+              Enviar sugerencia
+            </button>
+          </form>
+          <p className="ci-cuenta">Tu palabra se publica cuando un profesor o administración la aprueba.</p>
+          {sugerencias.length > 0 && (
+            <>
+              <h3 className="ci-h2">Mis sugerencias</h3>
+              {sugerencias.map((s) => (
+                <div className="ci-item" key={s.id}>
+                  <strong>{s.es}</strong>
+                  <small>
+                    {s.texto} · {s.estado === "pendiente" ? "En revisión" : "No aprobada"}
+                  </small>
+                  <button className="ci-icon-btn" aria-label={`Quitar ${s.es}`} onClick={() => quitar(s)}>
+                    <i className="fa-regular fa-trash-can" />
+                  </button>
+                </div>
+              ))}
+            </>
+          )}
+        </section>
+      )}
+
       {puedeEditar && (
         <>
+          <section className="ci-card">
+            <h3 className="ci-h2">Sugerencias por aprobar ({sugerencias.filter((s) => s.estado === "pendiente").length})</h3>
+            {sugerencias.filter((s) => s.estado === "pendiente").length === 0 && (
+              <p className="ci-vacio">No hay sugerencias pendientes.</p>
+            )}
+            {sugerencias
+              .filter((s) => s.estado === "pendiente")
+              .map((s) => (
+                <div className="ci-item" key={s.id}>
+                  <strong>{s.es}</strong>
+                  <small>Sugerida por {s.aportadoPor}</small>
+                  <div className="ci-fila-trad">
+                    <input
+                      className="ci-input"
+                      value={ediciones["sug_" + s.id] ?? s.texto}
+                      onChange={(e) => setEdiciones((p) => ({ ...p, ["sug_" + s.id]: e.target.value }))}
+                      aria-label={`Traducción sugerida de ${s.es}`}
+                    />
+                    <button className="ci-btn-sec" onClick={() => aprobar(s)}>
+                      Aprobar
+                    </button>
+                    <button className="ci-icon-btn" aria-label={`Rechazar ${s.es}`} onClick={() => rechazar(s)}>
+                      <i className="fa-solid fa-xmark" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+          </section>
+
           <section className="ci-card">
             <h3 className="ci-h2">Agregar palabra o frase</h3>
             <form className="ci-form" onSubmit={agregar}>
