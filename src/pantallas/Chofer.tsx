@@ -4,6 +4,7 @@ import { escucharRutas } from "../lib/rutas";
 import { useIdioma } from "../lib/idiomas";
 import Carcasa, { type ItemNav } from "../componentes/Carcasa";
 import RastreoChofer from "../componentes/RastreoChofer";
+import Esqueleto from "../componentes/Esqueleto";
 
 const INICIO: ItemNav = { id: "inicio", etiqueta: "Mi ruta", icono: "fa-solid fa-bus" };
 const PESTANAS = [INICIO];
@@ -42,7 +43,7 @@ export default function Chofer({ perfil, onSalir }: Props) {
       onIr={() => {}}
       onSalir={onSalir}
     >
-      {cargando && <p className="ci-vacio">{t("Cargando...")}</p>}
+      {cargando && <Esqueleto />}
       {error && <p className="ci-error" role="alert">{t(error)}</p>}
       {!cargando && !ruta && !error && (
         <p className="ci-vacio">{t("Aún no tienes una ruta asignada. Consulta con administración.")}</p>
