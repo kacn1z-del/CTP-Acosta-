@@ -22,6 +22,7 @@ import FormAviso from "../componentes/FormAviso";
 import PasarLista from "../componentes/PasarLista";
 import Mensajes from "../componentes/Mensajes";
 import RutasVista from "../componentes/RutasVista";
+import Diccionario from "../componentes/Diccionario";
 import RecursosVista from "../componentes/RecursosVista";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
@@ -33,6 +34,7 @@ type Vista =
   | "evaluaciones"
   | "recursos"
   | "rutas"
+  | "diccionario"
   | "avisos"
   | "publicacion"
   | "mensajes"
@@ -52,6 +54,7 @@ const EVALUACIONES: ItemNav = {
 const RECURSOS: ItemNav = { id: "recursos", etiqueta: "Recursos", icono: "fa-regular fa-folder-open" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
+const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
 
@@ -286,9 +289,9 @@ export default function Profesor({ perfil, onSalir }: Props) {
   const misRecursos = recursos.filter((r) => r.publicadoPorUid === perfil.uid);
   const misAvisos = avisos.filter((a) => a.publicadoPor === perfil.nombre);
 
-  const pestanas = [INICIO, NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, RUTAS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const pestanas = [INICIO, NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
   const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
-  const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, RUTAS, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
 
   const accesos: Acceso[] = [
     { ...NOTAS, categoria: "academico", favoritoPorDefecto: true },
@@ -296,6 +299,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
     { ...EVALUACIONES, categoria: "academico", favoritoPorDefecto: true },
     { ...RECURSOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RUTAS, categoria: "general", favoritoPorDefecto: false },
+    { ...DICC, categoria: "general", favoritoPorDefecto: false },
     { ...AVISOS, categoria: "general", favoritoPorDefecto: true },
     { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
     { ...CARNET, categoria: "general", favoritoPorDefecto: false },
@@ -602,6 +606,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {vista === "publicacion" && avisoAbierto && (
         <DetalleAviso aviso={avisoAbierto} onVolver={() => setVista("avisos")} />
       )}
+
+      {vista === "diccionario" && <Diccionario perfil={perfil} puedeEditar={true} />}
 
       {/* RUTAS DE BUS */}
       {vista === "rutas" && (
