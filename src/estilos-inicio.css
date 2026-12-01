@@ -1895,3 +1895,388 @@ html.oscuro .ci-adjunto-sel {
 html.oscuro .ci-masc-mensaje {
   background: #223049;
 }
+
+/* ===== Sin internet / aviso legal ===== */
+.ci-offline {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: #b45309;
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 8px 12px;
+}
+.ci.ci-capa {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.ci-texto-legal h3 {
+  margin: 14px 0 4px;
+  font-size: 1rem;
+}
+.ci-texto-legal p {
+  margin: 0;
+  line-height: 1.45;
+  font-size: 0.95rem;
+}
+.ci-texto-legal {
+  margin-bottom: 16px;
+}
+
+/* ===== Carnet nuevo (azul y dorado) ===== */
+.cc-acciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cc {
+  --oro: linear-gradient(135deg, #f8e08a 0%, #d9a626 45%, #f3cf63 70%, #b8860b 100%);
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  border-radius: 26px;
+  padding: 18px 16px 0;
+  overflow: hidden;
+  cursor: pointer;
+  color: #fff;
+  background:
+    radial-gradient(120% 60% at 80% 0%, rgba(80, 140, 255, 0.35), transparent 60%),
+    linear-gradient(170deg, #0a1b45 0%, #0d2a66 45%, #123b86 100%);
+  border: 2px solid #d9a626;
+  box-shadow: 0 0 0 3px #0a1b45, 0 18px 40px rgba(16, 24, 40, 0.35);
+  font-family: "Museo Sans Rounded", system-ui, sans-serif;
+}
+.cc-cinta {
+  position: absolute;
+  left: -10%;
+  width: 130%;
+  height: 10px;
+  background: var(--oro);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.cc-cinta-1 {
+  top: 49%;
+  transform: rotate(-14deg);
+}
+.cc-cinta-2 {
+  bottom: 6px;
+  transform: rotate(-3deg);
+  height: 7px;
+}
+.cc-cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.cc-escudo {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #d9a626;
+  box-shadow: 0 0 0 2px #0a1b45, 0 4px 10px rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+}
+.cc-escudo img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.cc-linea-v {
+  width: 2px;
+  align-self: stretch;
+  background: var(--oro);
+}
+.cc-titulo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.cc-titulo span {
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.cc-titulo b {
+  font-size: 2.1rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  background: var(--oro);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cc-lema {
+  text-align: right;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  color: #f3cf63;
+  font-size: 0.95rem;
+  margin: 2px 4px 8px;
+}
+.cc-medio {
+  display: flex;
+  gap: 0;
+  position: relative;
+}
+.cc-foto {
+  flex: none;
+  width: 44%;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  border: 3px solid #d9a626;
+  box-shadow: 0 0 0 2px #0a1b45;
+  background: #e8eef8;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.cc-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cc-foto span {
+  font-size: 3rem;
+  font-weight: 900;
+  color: #0d2a66;
+}
+.cc-escena {
+  flex: 1;
+  margin-left: -10px;
+  border-radius: 0 14px 14px 0;
+  background:
+    url("/img/colegio.jpg") center / cover no-repeat,
+    linear-gradient(180deg, #7fb6f5 0%, #b9d9fb 45%, #4f87c9 46%, #2c5ea6 100%);
+  opacity: 0.95;
+}
+.cc-nombre {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 10px 0 8px;
+  z-index: 1;
+}
+.cc-gorro {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0a1b45;
+  border: 3px solid #d9a626;
+  color: #f3cf63;
+  font-size: 1.2rem;
+  z-index: 1;
+}
+.cc-nombre-txt {
+  flex: 1;
+  margin-left: -14px;
+  padding: 6px 12px 6px 22px;
+  text-align: center;
+  background: linear-gradient(180deg, #0a1b45, #071236);
+  border: 2px solid #d9a626;
+  border-radius: 0 16px 16px 0;
+}
+.cc-nombre-txt strong {
+  display: block;
+  font-size: 1.8rem;
+  line-height: 1.05;
+  font-weight: 900;
+}
+.cc-nombre-txt strong.largo {
+  font-size: 1.35rem;
+}
+.cc-nombre-txt em {
+  display: block;
+  font-style: normal;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.cc-nombre-txt small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #f3cf63;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+}
+.cc-nombre-txt small i {
+  flex: 1;
+  height: 1px;
+  background: #d9a626;
+}
+.cc-datos {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  position: relative;
+  z-index: 1;
+}
+.cc-filas {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.cc-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #f6f9ff, #d8e3f5);
+  border: 2px solid #d9a626;
+  border-radius: 14px;
+  padding: 5px 8px;
+  color: #0a1b45;
+  min-width: 0;
+}
+.cc-fila > div {
+  min-width: 0;
+}
+.cc-fila small {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.cc-fila b {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.cc-fila b.correo {
+  font-size: 0.68rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.cc-fila small {
+  white-space: nowrap;
+}
+.cc-ico {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0a1b45;
+  color: #f3cf63;
+  font-size: 0.8rem;
+}
+.cc-qr {
+  flex: none;
+  align-self: center;
+  background: #fff;
+  border: 2px solid #d9a626;
+  border-radius: 12px;
+  padding: 6px;
+  line-height: 0;
+}
+.cc-qr.grande {
+  padding: 10px;
+  margin: 10px auto;
+}
+.cc-pie {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  position: relative;
+  z-index: 1;
+}
+.cc-firma {
+  flex: none;
+  width: 30%;
+  border-bottom: 1px solid #d9a626;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  padding-top: 22px;
+  text-transform: uppercase;
+}
+.cc-lema2 {
+  flex: 1;
+  border-left: 1px solid #d9a626;
+  padding-left: 10px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 0.78rem;
+  color: #f3cf63;
+  line-height: 1.2;
+}
+.cc-medalla {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--oro);
+  color: #0a1b45;
+  border: 2px solid #f8e08a;
+}
+.cc-barras {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  border-radius: 8px;
+  margin: 10px 8px 14px;
+  padding: 5px 10px;
+  height: 40px;
+}
+.cc-barras svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cc-reverso {
+  text-align: center;
+  padding: 14px 10px 18px;
+  position: relative;
+  z-index: 1;
+}
+.cc-reverso-escudo {
+  width: 60px;
+  background: #fff;
+  border-radius: 50%;
+  padding: 6px;
+  border: 3px solid #d9a626;
+}
+.cc-reverso h3 {
+  margin: 8px 0 0;
+  color: #f3cf63;
+}
+.cc-reverso small {
+  display: block;
+  opacity: 0.85;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+.cc-barras.ancho {
+  margin: 14px 0 4px;
+}
+.cc-codigo-txt {
+  letter-spacing: 0.3em;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cc {
+    transition: transform 0.2s;
+  }
+  .cc:active {
+    transform: scale(0.99);
+  }
+}
