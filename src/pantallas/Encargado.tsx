@@ -19,10 +19,11 @@ import AsistenciaVista from "../componentes/AsistenciaVista";
 import { useAvisosNuevos } from "../lib/novedades";
 import Mensajes from "../componentes/Mensajes";
 import RutasVista from "../componentes/RutasVista";
+import Diccionario from "../componentes/Diccionario";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
 
-type Vista = "inicio" | "hijos" | "resumen" | "calendario" | "avisos" | "publicacion" | "mensajes" | "rutas";
+type Vista = "inicio" | "hijos" | "resumen" | "calendario" | "avisos" | "publicacion" | "mensajes" | "rutas" | "diccionario";
 
 const INICIO: ItemNav = { id: "inicio", etiqueta: "Inicio", icono: "fa-solid fa-house" };
 const HIJOS: ItemNav = { id: "hijos", etiqueta: "Mis hijos", icono: "fa-solid fa-children" };
@@ -30,6 +31,7 @@ const RESUMEN: ItemNav = { id: "resumen", etiqueta: "Resumen familiar", icono: "
 const CALENDARIO: ItemNav = { id: "calendario", etiqueta: "Calendario", icono: "fa-regular fa-calendar" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
+const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 
 type Props = { perfil: Usuario; onSalir: () => void };
@@ -121,15 +123,16 @@ export default function Encargado({ perfil, onSalir }: Props) {
   }, [vista]);
   const AVISOS_N = { ...AVISOS, contador: nuevos };
 
-  const pestanas = [INICIO, HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, { ...MENSAJES, contador: noLeidos }];
+  const pestanas = [INICIO, HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }];
   const inferior = [HIJOS, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS_N];
-  const lateral = [HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, { ...MENSAJES, contador: noLeidos }];
+  const lateral = [HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }];
   const accesos: Acceso[] = [
     { ...HIJOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RESUMEN, categoria: "academico", favoritoPorDefecto: true },
     { ...CALENDARIO, categoria: "academico", favoritoPorDefecto: true },
     { ...AVISOS_N, categoria: "general", favoritoPorDefecto: true },
     { ...RUTAS, categoria: "general", favoritoPorDefecto: true },
+    { ...DICC, categoria: "general", favoritoPorDefecto: false },
     { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
   ];
 
@@ -268,6 +271,8 @@ export default function Encargado({ perfil, onSalir }: Props) {
       {vista === "publicacion" && avisoAbierto && (
         <DetalleAviso aviso={avisoAbierto} onVolver={() => setVista("avisos")} />
       )}
+
+      {vista === "diccionario" && <Diccionario perfil={perfil} puedeEditar={false} />}
 
       {vista === "rutas" && (
         <>
