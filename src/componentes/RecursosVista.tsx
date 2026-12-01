@@ -1,59 +1,111 @@
-import type { Curso, Recurso } from "../types";
+import { useEffect, useState } from "react";
+import type { Ruta } from "../types";
+import { escucharRutas } from "../lib/rutas";
 import { useIdioma } from "../lib/idiomas";
+import MapaRuta from "./MapaRuta";
+import Esqueleto from "./Esqueleto";
+
+const MS_SENAL = 3 * 60 * 1000; // pasado este tiempo sin señal, se considera sin GPS
 
 type Props = {
-  recursos: Recurso[];
-  cursos: Curso[];
-  // Si se pasa, cada recurso muestra el botón de eliminar.
-  onEliminar?: (recurso: Recurso) => void;
+  onEditar?: (ruta: Ruta) => void;
+  onEliminar?: (ruta: Ruta) => void;
 };
 
-function fechaCorta(fecha: string): string {
-  const p = fecha.split("-");
-  return p.length === 3 ? `${p[2]}/${p[1]}` : fecha;
-}
-
-export default function RecursosVista({ recursos, cursos, onEliminar }: Props) {
+export default function RutasVista({ onEditar, onEliminar }: Props) {
   const { t } = useIdioma();
-  if (recursos.length === 0) {
-    return <p className="ci-vacio">{t("Aún no hay recursos publicados.")}</p>;
-  }
+  const [rutas, setRutas] = useState<Ruta[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const [ahora, setAhora] = useState(Date.now());
 
-  const idsConRecursos = Array.from(new Set(recursos.map((r) => r.cursoId)));
+  useEffect(() => {
+    const quitar = escucharRutas(setRutas, (e) => {
+      console.error(e);
+      setError("No se pudieron cargar las rutas.");
+    });
+    const id = setInterval(() => setAhora(Date.now()), 30000);
+    return () => {
+      quitar();
+      clearInterval(id);
+    };
+  }, []);
+
+  if (error) return <p className="ci-error" role="alert">{t(error)}</p>;
+  if (rutas === null) return <Esqueleto />;
+  if (rutas.length === 0) return <p className="ci-vacio">{t("Aún no hay rutas registradas.")}</p>;
 
   return (
     <>
-      {idsConRecursos.map((cursoId) => {
-        const curso = cursos.find((c) => c.id === cursoId);
+      {rutas.map((r) => {
+        const fecha = r.ubicacion ? Date.parse(r.ubicacion.fecha) : 0;
+        const activa = !!(r.enRecorrido && r.ubicacion && ahora - fecha < MS_SENAL);
+        const minutos = Math.max(0, Math.round((ahora - fecha) / 60000));
+        const tieneUbicacion = !!r.ubicacion;
         return (
-          <section className="ci-card" key={cursoId}>
-            <h3 className="ci-h2">{curso ? curso.nombre : "Curso"}</h3>
-            {recursos
-              .filter((r) => r.cursoId === cursoId)
-              .map((r) => (
-                <div className="ci-item" key={r.id}>
-                  <div className="ci-recurso">
-                    <div className="ico">
-                      <i className={r.archivoRuta ? "fa-solid fa-file-arrow-down" : "fa-solid fa-link"} />
-                    </div>
-                    <div className="txt">
-                      <a href={r.url} target="_blank" rel="noopener noreferrer">
-                        {r.titulo}
-                      </a>
-                      {r.archivoNombre && <small>Archivo: {r.archivoNombre}</small>}
-                      {r.descripcion && <p>{r.descripcion}</p>}
-                      <small>
-                        {r.publicadoPor} · {fechaCorta(r.fecha)}
-                      </small>
-                    </div>
-                    {onEliminar && (
-                      <button className="ci-icon-btn" aria-label="Eliminar recurso" onClick={() => onEliminar(r)}>
-                        <i className="fa-regular fa-trash-can" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+          <section className="ci-card ci-ruta" key={r.id}>
+            <div className="ci-ruta-cab">
+              <h3 className="ci-h2">
+                <i className="fa-solid fa-bus" /> {r.nombre}
+              </h3>
+              <span className={`ci-estado-ruta ${activa ? "activa" : "sin"}`}>
+                {activa ? t("En recorrido") : r.enRecorrido ? t("Sin señal") : t("Fuera de recorrido")}
+              </span>
+            </div>
+            <dl className="ci-ruta-datos">
+              <div>
+                <dt>{t("Empresa")}</dt>
+                <dd>{r.empresa}</dd>
+              </div>
+              <div>
+                <dt>{t("Placa del autobús")}</dt>
+                <dd>{r.placa}</dd>
+              </div>
+              <div>
+                <dt>{t("Chofer")}</dt>
+                <dd>
+                  {r.chofer}
+                  {r.telefono && (
+                    <>
+                      {" · "}
+                      <a href={`tel:${r.telefono}`}>{r.telefono}</a>
+                    </>
+                  )}
+                </dd>
+              </div>
+            </dl>
+            {r.recorrido && <p className="ci-ruta-recorrido">{r.recorrido}</p>}
+            {activa && (
+              <p className="ci-cuenta">
+                {t("Actualizado hace")} {minutos} {t("min")}
+              </p>
+            )}
+            {tieneUbicacion && (
+              <button className="ci-btn-sec" onClick={() => setAbierta(abierta === r.id ? null : r.id)}>
+                <i className="fa-solid fa-map-location-dot" /> {abierta === r.id ? t("Ocultar mapa") : t("Ver en el mapa")}
+              </button>
+            )}
+            {!tieneUbicacion && <p className="ci-cuenta">{t("Aún no hay ubicación de esta ruta.")}</p>}
+            {abierta === r.id && r.ubicacion && (
+              <>
+                {!activa && <p className="ci-cuenta">{t("Última ubicación conocida (sin señal en este momento).")}</p>}
+                <MapaRuta lat={r.ubicacion.lat} lng={r.ubicacion.lng} nombre={r.nombre} />
+              </>
+            )}
+            {(onEditar || onEliminar) && (
+              <div className="ci-fila-trad">
+                {onEditar && (
+                  <button className="ci-btn-sec" onClick={() => onEditar(r)}>
+                    {t("Editar")}
+                  </button>
+                )}
+                {onEliminar && (
+                  <button className="ci-icon-btn" aria-label={`${t("Eliminar")} ${r.nombre}`} onClick={() => onEliminar(r)}>
+                    <i className="fa-regular fa-trash-can" />
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         );
       })}
