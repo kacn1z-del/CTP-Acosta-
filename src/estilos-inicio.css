@@ -1649,3 +1649,62 @@ textarea.ci-input {
   width: 22px;
   height: 22px;
 }
+
+/* ===== Mensaje diario de Lucho ===== */
+.ci-masc-burbuja {
+  position: fixed;
+  right: 12px;
+  bottom: calc(240px + env(safe-area-inset-bottom));
+  z-index: 25;
+  max-width: min(260px, calc(100vw - 24px));
+  background: #fff;
+  color: #1f2a44;
+  border-radius: 18px 18px 6px 18px;
+  padding: 12px 34px 12px 14px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  box-shadow: 0 10px 28px rgba(16, 24, 40, 0.22);
+  animation: ci-burbuja-entra 0.45s ease-out both;
+}
+.ci-masc-burbuja b {
+  color: #1d3a8a;
+}
+.ci-masc-burbuja-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #667085;
+  cursor: pointer;
+}
+.ci-masc-mensaje {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: #eef3ff;
+  border-radius: 12px;
+  color: #1d3a8a;
+  font-weight: 700;
+}
+.ci-masc-mensaje i {
+  color: #e5484d;
+  margin-right: 4px;
+}
+@keyframes ci-burbuja-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ci-masc-burbuja {
+    animation: none;
+  }
+}
