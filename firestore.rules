@@ -115,6 +115,19 @@ service cloud.firestore {
         && (request.method == 'delete' || request.resource.data.texto.size() < 300);
     }
 
+    // Sugerencias de palabras: cualquier persona con perfil sugiere (solo a su nombre);
+    // las ve su autora y el personal; profesores y administración aprueban o rechazan.
+    match /sugerencias/{id} {
+      allow read: if tienePerfil() && (esAdmin() || esProfesor() || resource.data.uid == request.auth.uid);
+      allow create: if tienePerfil()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.texto.size() < 300
+        && request.resource.data.es.size() < 300;
+      allow update: if esAdmin() || esProfesor();
+      allow delete: if esAdmin() || esProfesor() || resource.data.uid == request.auth.uid;
+    }
+
     // Rutas de bus: las ve toda persona con perfil; las administra administración;
     // el chofer solo actualiza la ubicación en vivo de SU ruta.
     match /rutas/{id} {
