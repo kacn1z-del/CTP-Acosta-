@@ -10,6 +10,7 @@ import Encargado from "./pantallas/Encargado";
 import Chofer from "./pantallas/Chofer";
 import Administracion from "./pantallas/Administracion";
 import Login from "./pantallas/Login";
+import CambiarClaveInicial from "./componentes/CambiarClaveInicial";
 import { IdiomaProvider } from "./lib/idiomas";
 import "./estilos.css";
 
@@ -82,6 +83,17 @@ function Contenido() {
           Salir
         </button>
       </div>
+    );
+  }
+
+  // Primer ingreso: hay que cambiar la clave que dio el colegio.
+  if (!perfil.claveCambiada) {
+    return (
+      <CambiarClaveInicial
+        perfil={perfil}
+        onListo={() => setPerfil({ ...perfil, claveCambiada: true })}
+        onSalir={cerrarSesion}
+      />
     );
   }
 
