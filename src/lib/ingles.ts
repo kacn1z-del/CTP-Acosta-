@@ -263,4 +263,6 @@ export const INGLES: Record<string, string> = {
   "Sin convertir en este texto:": "Not converted in this text:",
   "Sugerir una palabra": "Suggest a word",
   "Enviar sugerencia": "Send suggestion",
+  "Modo oscuro": "Dark mode",
+  "Modo claro": "Light mode",
 };
