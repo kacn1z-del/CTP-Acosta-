@@ -3,6 +3,7 @@ import type { Ruta } from "../types";
 import { escucharRutas } from "../lib/rutas";
 import { useIdioma } from "../lib/idiomas";
 import MapaRuta from "./MapaRuta";
+import Esqueleto from "./Esqueleto";
 
 const MS_SENAL = 3 * 60 * 1000; // pasado este tiempo sin señal, se considera sin GPS
 
@@ -31,7 +32,7 @@ export default function RutasVista({ onEditar, onEliminar }: Props) {
   }, []);
 
   if (error) return <p className="ci-error" role="alert">{t(error)}</p>;
-  if (rutas === null) return <p className="ci-vacio">{t("Cargando...")}</p>;
+  if (rutas === null) return <Esqueleto />;
   if (rutas.length === 0) return <p className="ci-vacio">{t("Aún no hay rutas registradas.")}</p>;
 
   return (
