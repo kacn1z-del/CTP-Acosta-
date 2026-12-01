@@ -8,6 +8,7 @@ import {
 } from "../lib/campus";
 import { ETIQUETA_ESTADO } from "./AsistenciaVista";
 import { useIdioma } from "../lib/idiomas";
+import Esqueleto from "./Esqueleto";
 
 const ESTADOS: EstadoAsistencia[] = ["presente", "ausente", "tardia", "justificada"];
 const LETRA: Record<EstadoAsistencia, string> = { presente: "P", ausente: "A", tardia: "T", justificada: "J" };
@@ -75,7 +76,7 @@ export default function PasarLista({ curso }: { curso: Curso }) {
         <span>{t("Fecha")}</span>
         <input className="ci-input" type="date" value={fecha} max={hoyISO()} onChange={(e) => setFecha(e.target.value)} />
       </label>
-      {cargando && <p className="ci-vacio">{t("Cargando estudiantes...")}</p>}
+      {cargando && <Esqueleto />}
       {error && <p className="ci-error" role="alert">{error}</p>}
       {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
       {!cargando && estudiantes.length === 0 && !error && (
