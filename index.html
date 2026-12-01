@@ -23,6 +23,15 @@
 
     <style>
       /* Pantalla de carga: se ve mientras la app arranca y desaparece cuando React se monta */
+      html.oscuro body {
+        background: #0f1623;
+      }
+      html.oscuro #carga-inicial {
+        background: #0f1623;
+      }
+      html.oscuro #carga-inicial b {
+        color: #e8eefb;
+      }
       #carga-inicial {
         position: fixed;
         inset: 0;
@@ -77,6 +86,15 @@
         display: none;
       }
     </style>
+    <script>
+      (function () {
+        try {
+          var g = localStorage.getItem("tema");
+          var osc = g ? g === "oscuro" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (osc) document.documentElement.classList.add("oscuro");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
