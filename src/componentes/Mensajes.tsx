@@ -8,6 +8,7 @@ import {
   obtenerDestinatarios,
   obtenerEnviados,
   obtenerRecibidos, MAX_ADJUNTOS, MAX_ADJUNTO_MB } from "../lib/campus";
+import Esqueleto from "./Esqueleto";
 
 type Pestana = "recibidos" | "enviados" | "nuevo";
 
@@ -248,7 +249,7 @@ export default function Mensajes({ perfil, onNoLeidos }: Props) {
 
       {error && <p className="ci-error" role="alert">{error}</p>}
       {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
-      {cargando && <p className="ci-vacio">{t("Cargando mensajes...")}</p>}
+      {cargando && <Esqueleto />}
 
       {pestana !== "nuevo" && !cargando && lista.length === 0 && (
         <p className="ci-vacio">{pestana === "recibidos" ? t("No tienes mensajes.") : t("Aún no has enviado mensajes.")}</p>
