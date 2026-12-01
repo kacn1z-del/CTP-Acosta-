@@ -9,6 +9,7 @@
   --gris: #6b7a90;
   --icono-fondo: #e3f0f7;
   --icono: #0f6fa6;
+  --tarjeta: #fff;
 
   min-height: 100vh;
   background: var(--fondo);
@@ -29,7 +30,7 @@
 
 /* Encabezado */
 .ci-top {
-  background: #fff;
+  background: var(--tarjeta);
   padding: 18px 18px 14px;
 }
 .ci-barra {
@@ -65,7 +66,7 @@
   position: absolute;
   right: 0;
   top: 48px;
-  background: #fff;
+  background: var(--tarjeta);
   border: 1px solid var(--borde);
   border-radius: 14px;
   box-shadow: 0 12px 30px rgba(16, 24, 40, 0.18);
@@ -167,7 +168,7 @@
   padding: 14px 22px;
   border-radius: 999px;
   border: 1.5px solid var(--borde);
-  background: #fff;
+  background: var(--tarjeta);
   color: #3a4b63;
   font-size: 1.02rem;
   font-weight: 700;
@@ -232,7 +233,7 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 20px;
   padding: 18px 14px 34px;
@@ -278,7 +279,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 18px;
   padding: 0 16px;
@@ -301,7 +302,7 @@
 }
 .ci-chip {
   border: 1.5px solid var(--borde);
-  background: #fff;
+  background: var(--tarjeta);
   color: #3a4b63;
   border-radius: 999px;
   padding: 12px 22px;
@@ -328,7 +329,7 @@
   align-items: flex-start;
   width: 100%;
   text-align: left;
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 20px;
   padding: 16px 16px;
@@ -408,7 +409,7 @@
 
 /* Notas */
 .ci-prom {
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 20px;
   padding: 18px;
@@ -428,7 +429,7 @@
   color: #0f2447;
 }
 .ci-curso {
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 20px;
   padding: 16px;
@@ -495,7 +496,7 @@
   min-height: 470px;
   border-radius: 24px;
   overflow: hidden;
-  background: #fff;
+  background: var(--tarjeta);
   box-shadow: 0 18px 40px rgba(16, 24, 40, 0.22);
   display: flex;
   flex-direction: column;
@@ -521,7 +522,7 @@
   width: 64px;
   height: 64px;
   object-fit: contain;
-  background: #fff;
+  background: var(--tarjeta);
   border-radius: 50%;
   padding: 4px;
   display: block;
@@ -708,7 +709,7 @@
 }
 .ci-drawer .caja img {
   height: 78px;
-  background: #fff;
+  background: var(--tarjeta);
   border-radius: 4px;
 }
 .ci-drawer hr {
@@ -737,7 +738,7 @@
 
 /* ===== Formularios y listas (profesor y administración) ===== */
 .ci-card {
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 20px;
   padding: 18px;
@@ -770,7 +771,7 @@
   border-radius: 14px;
   font-size: 1rem;
   font-family: inherit;
-  background: #fff;
+  background: var(--tarjeta);
   color: var(--navy);
 }
 .ci-input:focus {
@@ -834,7 +835,7 @@ textarea.ci-input {
 }
 .ci-nivel {
   border: 1.5px solid var(--borde);
-  background: #fff;
+  background: var(--tarjeta);
   color: #3a4b63;
   border-radius: 999px;
   padding: 8px 16px;
@@ -944,7 +945,7 @@ textarea.ci-input {
   color: #fff;
 }
 .ci-qr {
-  background: #fff;
+  background: var(--tarjeta);
   padding: 12px;
   border-radius: 14px;
   border: 2px solid #e5eaf3;
@@ -979,7 +980,7 @@ textarea.ci-input {
 }
 .ci-masc-nombre {
   margin-top: -8px;
-  background: #fff;
+  background: var(--tarjeta);
   color: #4a5568;
   font-weight: 800;
   font-size: 0.72rem;
@@ -1013,7 +1014,7 @@ textarea.ci-input {
   bottom: calc(210px + env(safe-area-inset-bottom));
   z-index: 27;
   width: min(86vw, 330px);
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 22px;
   padding: 18px 18px 16px;
@@ -1026,7 +1027,7 @@ textarea.ci-input {
   bottom: -9px;
   width: 16px;
   height: 16px;
-  background: #fff;
+  background: var(--tarjeta);
   border-right: 1.5px solid var(--borde);
   border-bottom: 1.5px solid var(--borde);
   transform: rotate(45deg);
@@ -1160,7 +1161,7 @@ textarea.ci-input {
   height: 40px;
   border-radius: 50%;
   border: 0;
-  background: #fff;
+  background: var(--tarjeta);
   color: var(--azul);
   box-shadow: 0 2px 8px rgba(15, 36, 71, 0.18);
   cursor: pointer;
@@ -1212,7 +1213,7 @@ textarea.ci-input {
   width: min(92vw, 420px);
   max-height: 88vh;
   overflow: auto;
-  background: #fff;
+  background: var(--tarjeta);
   border-radius: 22px;
   padding: 22px 20px;
   z-index: 50;
@@ -1251,7 +1252,7 @@ textarea.ci-input {
   display: flex;
   gap: 14px;
   align-items: center;
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 18px;
   padding: 14px;
@@ -1292,7 +1293,7 @@ textarea.ci-input {
   margin-bottom: 16px;
 }
 .ci-asis-caja {
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid var(--borde);
   border-radius: 16px;
   padding: 10px 4px;
@@ -1328,7 +1329,7 @@ textarea.ci-input {
   height: 38px;
   border-radius: 12px;
   border: 1.5px solid var(--borde);
-  background: #fff;
+  background: var(--tarjeta);
   color: var(--gris);
   font-weight: 800;
   cursor: pointer;
@@ -1385,7 +1386,7 @@ textarea.ci-input {
 .sel-idioma select {
   border: 1.5px solid #dbe6f3;
   border-radius: 12px;
-  background: #fff;
+  background: var(--tarjeta);
   color: #0f2447;
   font: inherit;
   font-weight: 700;
@@ -1588,7 +1589,7 @@ textarea.ci-input {
 .ci-menu-adjuntar {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--tarjeta);
   border: 1.5px solid #dbe6f3;
   border-radius: 16px;
   box-shadow: 0 8px 24px rgba(15, 36, 71, 0.14);
@@ -1657,7 +1658,7 @@ textarea.ci-input {
   bottom: calc(240px + env(safe-area-inset-bottom));
   z-index: 25;
   max-width: min(260px, calc(100vw - 24px));
-  background: #fff;
+  background: var(--tarjeta);
   color: #1f2a44;
   border-radius: 18px 18px 6px 18px;
   padding: 12px 34px 12px 14px;
@@ -1707,4 +1708,190 @@ textarea.ci-input {
   .ci-masc-burbuja {
     animation: none;
   }
+}
+
+/* ===== Esqueletos de carga ===== */
+.ci-esq {
+  display: grid;
+  gap: 12px;
+}
+.ci-solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.ci-esq-card {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+}
+.ci-esq-linea {
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--borde) 25%, var(--fondo) 50%, var(--borde) 75%);
+  background-size: 200% 100%;
+  animation: ci-brillo 1.4s linear infinite;
+}
+.ci-esq-linea.corta {
+  width: 40%;
+}
+.ci-esq-linea.media {
+  width: 70%;
+}
+@keyframes ci-brillo {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ===== Transición entre pantallas ===== */
+.ci-vista {
+  animation: ci-vista-entra 0.28s ease-out both;
+}
+@keyframes ci-vista-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ci-vista,
+  .ci-esq-linea {
+    animation: none;
+  }
+}
+
+/* ===== Estados vacíos con Lucho ===== */
+.ci-vacio::before {
+  content: "";
+  display: block;
+  width: 110px;
+  height: 84px;
+  margin: 0 auto 8px;
+  background: url("/img/lucho.png") center / contain no-repeat;
+}
+
+/* ===== Modo oscuro ===== */
+html.oscuro {
+  color-scheme: dark;
+}
+html.oscuro .ci {
+  --navy: #e8eefb;
+  --azul: #5aa9ff;
+  --azul-claro: #7dbbff;
+  --fondo: #0f1623;
+  --tarjeta: #1a2335;
+  --borde: #2a3650;
+  --gris: #9aa8c0;
+  --icono-fondo: #1d2d44;
+  --icono: #6cc0ef;
+}
+html.oscuro .ci input,
+html.oscuro .ci select,
+html.oscuro .ci textarea {
+  background: var(--fondo);
+  color: var(--navy);
+  border-color: var(--borde);
+}
+html.oscuro .ci-masc-burbuja {
+  color: var(--navy);
+}
+html.oscuro .ci-masc-burbuja b,
+html.oscuro .ci-masc-mensaje {
+  color: #8ec5ff;
+}
+html.oscuro .ci-masc-mensaje {
+  background: #223049;
+}
+html.oscuro .ci-masc-nombre {
+  background: var(--tarjeta);
+  color: var(--navy);
+}
+html.oscuro .ci-acceso .fav {
+  background: #3a3016;
+  color: #f7d27a;
+}
+html.oscuro .ci-pub .ico {
+  background: #223049;
+}
+html.oscuro .ci-error {
+  background: #3d1f22;
+  color: #ffb4b4;
+}
+html.oscuro .ci-est.aprobado {
+  background: #17352a;
+  color: #8be0a9;
+}
+html.oscuro .ci-est.reprobado {
+  background: #3d1f22;
+  color: #ffb4b4;
+}
+html.oscuro .ci-est.pendiente {
+  background: #3a3016;
+  color: #f7d27a;
+}
+html.oscuro .ci-foto {
+  background: #223049;
+}
+html.oscuro .ci-datos div {
+  background: #223049;
+}
+html.oscuro .ci-ok {
+  background: #17352a;
+  color: #8be0a9;
+}
+html.oscuro .ci-fecha {
+  background: #223049;
+}
+html.oscuro .ci-masc-atajos button {
+  background: #223049;
+}
+html.oscuro .ci-acceso .fav {
+  background: #3a3016;
+  color: #f7d27a;
+}
+html.oscuro .ci-acceso .fav.off {
+  background: #223049;
+}
+html.oscuro .ci-pub.sin-leer {
+  background: #223049;
+}
+html.oscuro .ci-pub .ico.asis-ausente {
+  background: #3d1f22;
+  color: #ffb4b4;
+}
+html.oscuro .ci-pub .ico.asis-tardia {
+  background: #3a3016;
+  color: #f7d27a;
+}
+html.oscuro .ci-pub .ico.asis-justificada {
+  background: #223049;
+}
+html.oscuro .ci-braille {
+  background: var(--fondo);
+}
+html.oscuro .ci-estado-ruta.activa {
+  background: #17352a;
+  color: #8be0a9;
+}
+html.oscuro .ci-estado-ruta.sin {
+  background: #223049;
+}
+html.oscuro .ci-ayuda-panel {
+  background: var(--fondo);
+}
+html.oscuro .ci-adjunto-sel {
+  background: var(--fondo);
+}
+html.oscuro .ci-masc-mensaje {
+  background: #223049;
 }
