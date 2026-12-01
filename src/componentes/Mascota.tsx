@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { claveDia, mensajeDelDia } from "../lib/mensajesLucho";
 import type { ItemNav } from "./Carcasa";
 
 // Nombre de la mascota del colegio. Se puede cambiar aquí.
@@ -71,6 +72,25 @@ type Props = {
 
 export default function Mascota({ nombre, atajos, onIr }: Props) {
   const [abierta, setAbierta] = useState(false);
+  const hoy = claveDia();
+  const mensajeHoy = mensajeDelDia();
+  // El mensaje de Lucho aparece solo una vez al día, hasta que la persona lo toca.
+  const [burbuja, setBurbuja] = useState(() => {
+    try {
+      return localStorage.getItem("lucho_dia") !== hoy;
+    } catch {
+      return true;
+    }
+  });
+
+  function marcarVisto() {
+    setBurbuja(false);
+    try {
+      localStorage.setItem("lucho_dia", hoy);
+    } catch {
+      /* sin almacenamiento: se mostrará de nuevo la próxima vez */
+    }
+  }
 
   const primerNombre = nombre.trim().split(/\s+/)[0] ?? "";
   const consejo = CONSEJOS[new Date().getDate() % CONSEJOS.length];
@@ -82,6 +102,14 @@ export default function Mascota({ nombre, atajos, onIr }: Props) {
 
   return (
     <>
+      {burbuja && !abierta && (
+        <div className="ci-masc-burbuja" role="status">
+          <button className="ci-masc-burbuja-x" aria-label="Cerrar mensaje de hoy" onClick={marcarVisto}>
+            <i className="fa-solid fa-xmark" />
+          </button>
+          <b>{NOMBRE_MASCOTA} dice:</b> {mensajeHoy}
+        </div>
+      )}
       {abierta && (
         <>
           <div className="ci-masc-velo" onClick={() => setAbierta(false)} />
@@ -92,6 +120,9 @@ export default function Mascota({ nombre, atajos, onIr }: Props) {
             <div className="ci-masc-titulo">{NOMBRE_MASCOTA} · Mascota del CTP</div>
             <p className="ci-masc-texto">
               ¡Pura vida, {primerNombre}! Soy {NOMBRE_MASCOTA}. ¿A dónde quieres ir?
+            </p>
+            <p className="ci-masc-mensaje">
+              <i className="fa-solid fa-heart" aria-hidden="true" /> {mensajeHoy}
             </p>
             <div className="ci-masc-atajos">
               {atajos.map((a) => (
@@ -109,7 +140,10 @@ export default function Mascota({ nombre, atajos, onIr }: Props) {
       <button
         className="ci-masc-btn"
         aria-label={`Abrir a ${NOMBRE_MASCOTA}, la mascota del CTP Acosta`}
-        onClick={() => setAbierta((v) => !v)}
+        onClick={() => {
+          marcarVisto();
+          setAbierta((v) => !v);
+        }}
       >
         <Perezoso />
         <span className="ci-masc-nombre">{NOMBRE_MASCOTA.toUpperCase()}</span>
