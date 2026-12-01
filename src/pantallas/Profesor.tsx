@@ -26,6 +26,7 @@ import Diccionario from "../componentes/Diccionario";
 import RecursosVista from "../componentes/RecursosVista";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Esqueleto from "../componentes/Esqueleto";
 
 type Vista =
   | "inicio"
@@ -323,7 +324,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
       onIr={(id) => setVista(id as Vista)}
       onSalir={onSalir}
     >
-      {cargando && <p className="ci-vacio">{t("Cargando tus datos...")}</p>}
+      {cargando && <Esqueleto />}
       {error && <p className="ci-error" role="alert">{error}</p>}
 
       {/* INICIO */}
@@ -384,7 +385,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
             </select>
           </label>
 
-          {cargandoNotas && <p className="ci-vacio">{t("Cargando estudiantes...")}</p>}
+          {cargandoNotas && <Esqueleto />}
           {errorNotas && <p className="ci-error" role="alert">{errorNotas}</p>}
           {mensajeNotas && <p className="ci-ok" role="status">{mensajeNotas}</p>}
 
