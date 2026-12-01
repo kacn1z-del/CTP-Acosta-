@@ -13,6 +13,7 @@ export interface Usuario {
   grupo?: string; // ej: "11-2"
   encargadoCorreo?: string;
   rutaId?: string; // solo choferes: la ruta que manejan
+  claveCambiada?: boolean; // true cuando la persona ya cambió la clave que le dio el colegio
 }
 
 export interface Curso {
