@@ -22,6 +22,7 @@ import RutasVista from "../componentes/RutasVista";
 import Diccionario from "../componentes/Diccionario";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Esqueleto from "../componentes/Esqueleto";
 
 type Vista = "inicio" | "hijos" | "resumen" | "calendario" | "avisos" | "publicacion" | "mensajes" | "rutas" | "diccionario";
 
@@ -154,7 +155,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
       onIr={(id) => setVista(id as Vista)}
       onSalir={onSalir}
     >
-      {cargando && <p className="ci-vacio">{t("Cargando...")}</p>}
+      {cargando && <Esqueleto />}
       {error && <p className="ci-error" role="alert">{error}</p>}
 
       {vista === "inicio" && !cargando && (
