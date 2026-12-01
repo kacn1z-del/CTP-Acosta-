@@ -43,7 +43,17 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/preregistros/$(miCorreo()))
         && request.resource.data.rol ==
            get(/databases/$(database)/documents/preregistros/$(miCorreo())).data.rol;
-      allow update, delete: if esAdmin();
+      // La persona solo puede marcar que ya cambió su clave inicial y poner su foto del carnet; el resto lo cambia administración.
+      allow update: if esAdmin() || (
+        request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claveCambiada', 'fotoUrl'])
+      );
+      allow delete: if esAdmin();
+
+      // Códigos de los teléfonos de cada persona para enviarle notificaciones.
+      match /tokens/{token} {
+        allow read, write: if autenticado() && request.auth.uid == uid;
+      }
     }
 
     match /preregistros/{correo} {
