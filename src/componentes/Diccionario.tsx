@@ -13,6 +13,7 @@ import {
   type Sugerencia,
 } from "../lib/traducciones";
 import { FRASES } from "../lib/frases";
+import Esqueleto from "./Esqueleto";
 
 type Props = {
   perfil: Usuario;
@@ -295,7 +296,7 @@ export default function Diccionario({ perfil, puedeEditar }: Props) {
       </label>
       <section className="ci-card">
         <h3 className="ci-h2">Palabras y frases</h3>
-        {cargando && <p className="ci-vacio">Cargando...</p>}
+        {cargando && <Esqueleto />}
         {!cargando && entradas.length === 0 && (
           <p className="ci-vacio">Aún no hay palabras en este idioma.</p>
         )}
