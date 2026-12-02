@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Rol, Usuario } from "../types";
-import { cambiarClave } from "../lib/auth";
+import { cambiarClave, validarClaveNueva } from "../lib/auth";
+import Notificaciones from "./Notificaciones";
 import { useIdioma } from "../lib/idiomas";
 
 const ETIQUETA_ROL: Record<Rol, string> = {
@@ -29,8 +30,9 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
     e.preventDefault();
     setMensaje(null);
     setError(null);
-    if (nueva.length < 6) {
-      setError("La nueva contraseña debe tener al menos 6 caracteres.");
+    const problema = validarClaveNueva(nueva);
+    if (problema) {
+      setError(problema);
       return;
     }
     if (nueva !== repetir) {
@@ -81,6 +83,8 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
             </div>
           )}
         </div>
+
+        <Notificaciones uid={perfil.uid} />
 
         <h3 className="ci-h2" style={{ marginTop: 20, fontSize: "1.05rem" }}>
           {t("Cambiar contraseña")}
