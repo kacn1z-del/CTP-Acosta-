@@ -1,3 +1,5 @@
+import { restablecerClave } from "../lib/auth";
+import Privacidad from "../componentes/Privacidad";
 import { useEffect, useState, type FormEvent } from "react";
 import "../estilos-login.css";
 import SelectorIdioma from "../componentes/SelectorIdioma";
@@ -35,6 +37,20 @@ export default function Login({ onEntrar, enviando, error }: Props) {
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
   const [verClave, setVerClave] = useState(false);
+  const [privacidadAbierta, setPrivacidadAbierta] = useState(false);
+  const [avisoClave, setAvisoClave] = useState<string | null>(null);
+  const [errorClave, setErrorClave] = useState<string | null>(null);
+
+  async function olvide() {
+    setAvisoClave(null);
+    setErrorClave(null);
+    try {
+      await restablecerClave(usuario);
+      setAvisoClave("Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva. Revisa también spam.");
+    } catch (e) {
+      setErrorClave(e instanceof Error ? e.message : "No se pudo enviar el correo.");
+    }
+  }
 
   function enviar(e: FormEvent) {
     e.preventDefault();
@@ -106,6 +122,11 @@ export default function Login({ onEntrar, enviando, error }: Props) {
                 {enviando ? t("Entrando...") : t("¡Vamos!")}
               </button>
             </form>
+            <button type="button" className="lg-olvide" onClick={olvide}>
+              {t("¿Olvidaste tu contraseña?")}
+            </button>
+            {avisoClave && <p className="lg-aviso" role="status">{avisoClave}</p>}
+            {errorClave && <p className="lg-error" role="alert">{errorClave}</p>}
             {error && <p className="lg-error" role="alert">{error}</p>}
 
             <div className="lg-card-footer">
@@ -140,6 +161,11 @@ export default function Login({ onEntrar, enviando, error }: Props) {
               </div>
               <div className="lg-links">
                 <a href="mailto:ctp.deacosta@mep.go.cr">ctp.deacosta@mep.go.cr</a>
+              </div>
+              <div className="lg-links">
+                <button type="button" className="lg-olvide" onClick={() => setPrivacidadAbierta(true)}>
+                  {t("Privacidad y términos")}
+                </button>
               </div>
               <div className="lg-year">Colegio Técnico Profesional de Acosta</div>
             </div>
@@ -180,6 +206,7 @@ export default function Login({ onEntrar, enviando, error }: Props) {
           </div>
         </section>
       </main>
+      {privacidadAbierta && <Privacidad onCerrar={() => setPrivacidadAbierta(false)} />}
     </div>
   );
 }
