@@ -2288,3 +2288,32 @@ html.oscuro .ci-masc-mensaje {
   place-items: center;
   padding: 20px;
 }
+
+/* Botón principal de pantalla completa: colores fijos para que siempre se lea (también en modo oscuro) */
+.ci-btn-principal {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ci-btn-principal:disabled {
+  background: #64748b;
+  color: #ffffff;
+  cursor: default;
+}
+
+/* Modo oscuro: botones azules con letra blanca legible */
+html.oscuro .ci .ci-btn {
+  background: #2563eb;
+  color: #ffffff;
+}
+html.oscuro .ci .ci-btn-sec {
+  color: #8ec5ff;
+  border-color: #5aa9ff;
+}
