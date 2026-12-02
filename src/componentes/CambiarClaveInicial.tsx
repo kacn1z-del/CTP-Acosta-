@@ -40,8 +40,8 @@ export default function CambiarClaveInicial({ perfil, onListo, onSalir }: Props)
 
   const tipo = ver ? "text" : "password";
   return (
-    <div className="pagina centrado">
-      <form className="ci-form" onSubmit={enviar} style={{ maxWidth: 380, width: "100%", padding: 20 }}>
+    <div className="ci ci-centrado">
+      <form className="ci-form" onSubmit={enviar} style={{ maxWidth: 380, width: "100%", padding: 20, display: "grid", gap: 12 }}>
         <img src="/img/Layer_2.png" alt="" style={{ width: 70, margin: "0 auto" }} />
         <h1 style={{ fontSize: "1.4rem", textAlign: "center" }}>Crea tu contraseña</h1>
         <p style={{ textAlign: "center" }}>
