@@ -2317,3 +2317,109 @@ html.oscuro .ci .ci-btn-sec {
   color: #8ec5ff;
   border-color: #5aa9ff;
 }
+
+/* ===== Modo oscuro: textos que eran oscuros ===== */
+html.oscuro .ci-marca {
+  color: #e8eefb;
+}
+html.oscuro .ci-colegio {
+  color: #e8eefb;
+}
+html.oscuro .ci-banner h2 {
+  color: #e8eefb;
+}
+html.oscuro .ci-banner p {
+  color: #e8eefb;
+}
+html.oscuro .ci-tab {
+  color: #e8eefb;
+}
+html.oscuro /* Títulos de sección */
+.ci-h {
+  color: #e8eefb;
+}
+html.oscuro .ci-h-fila h3 {
+  color: #e8eefb;
+}
+html.oscuro .ci-chip {
+  color: #e8eefb;
+}
+html.oscuro .ci-pub .aut {
+  color: #e8eefb;
+}
+html.oscuro .ci-prom strong {
+  color: #e8eefb;
+}
+html.oscuro .ci-curso .per span {
+  color: #e8eefb;
+}
+html.oscuro .ci-carnet-cuerpo .nom {
+  color: #e8eefb;
+}
+html.oscuro .ci-carnet .legal .lema {
+  color: #e8eefb;
+}
+html.oscuro .ci-h2 {
+  color: #e8eefb;
+}
+html.oscuro .ci-nivel {
+  color: #e8eefb;
+}
+html.oscuro .ci-masc-texto {
+  color: #e8eefb;
+}
+html.oscuro .ci-masc-consejo b {
+  color: #e8eefb;
+}
+html.oscuro .ci-asis-caja.presente b {
+  color: #e8eefb;
+}
+html.oscuro .sel-idioma {
+  color: #e8eefb;
+}
+html.oscuro .sel-idioma select {
+  color: #e8eefb;
+}
+html.oscuro .ci-ruta-recorrido {
+  color: #e8eefb;
+}
+html.oscuro /* ===== Mensaje diario de Lucho ===== */
+.ci-masc-burbuja {
+  color: #e8eefb;
+}
+
+/* ===== Modo oscuro: iconos y título ===== */
+html.oscuro .ci-icon-btn {
+  color: #e8eefb;
+}
+html.oscuro .ci-link {
+  color: #e8eefb;
+}
+html.oscuro .ci-menu-adjuntar button {
+  color: #e8eefb;
+}
+html.oscuro .ci-masc-burbuja-x {
+  color: #e8eefb;
+}
+/* Título animado del colegio en modo oscuro */
+html.oscuro .ci-letra {
+  animation-name: ci-ola-osc;
+}
+@keyframes ci-ola-osc {
+  0%,
+  45%,
+  100% {
+    transform: translateY(0);
+    color: #dbe6fb;
+  }
+  22% {
+    transform: translateY(-6px);
+    color: #7dbbff;
+  }
+}
+html.oscuro .ci-marca {
+  color: #e8eefb;
+}
+html.oscuro .ci-marca b {
+  color: #ff8a57;
+}
