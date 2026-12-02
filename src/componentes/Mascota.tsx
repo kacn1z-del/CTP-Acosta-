@@ -118,6 +118,7 @@ export default function Mascota({ nombre, atajos, onIr }: Props) {
               <i className="fa-solid fa-xmark" />
             </button>
             <div className="ci-masc-titulo">{NOMBRE_MASCOTA} · Mascota del CTP</div>
+            <div className="ci-masc-cuerpo">
             <p className="ci-masc-texto">
               ¡Pura vida, {primerNombre}! Soy {NOMBRE_MASCOTA}. ¿A dónde quieres ir?
             </p>
@@ -134,6 +135,7 @@ export default function Mascota({ nombre, atajos, onIr }: Props) {
             <p className="ci-masc-consejo">
               <b>Consejo del día:</b> {consejo}
             </p>
+            </div>
           </div>
         </>
       )}
