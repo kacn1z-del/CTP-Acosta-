@@ -4,6 +4,8 @@ import Mascota from "./Mascota";
 import PerfilModal from "./PerfilModal";
 import SelectorIdioma from "./SelectorIdioma";
 import BrailleModal from "./BrailleModal";
+import Privacidad from "./Privacidad";
+import { useEnLinea } from "../lib/conexion";
 import { useIdioma } from "../lib/idiomas";
 import { useTema } from "../lib/tema";
 import "../estilos-inicio.css";
@@ -75,6 +77,8 @@ export default function Carcasa({
   const [opcionesAbiertas, setOpcionesAbiertas] = useState(false);
   const [perfilAbierto, setPerfilAbierto] = useState(false);
   const [brailleAbierto, setBrailleAbierto] = useState(false);
+  const [privacidadAbierta, setPrivacidadAbierta] = useState(false);
+  const enLinea = useEnLinea();
 
   function ir(id: string) {
     setMenuAbierto(false);
@@ -88,6 +92,11 @@ export default function Carcasa({
 
   return (
     <div className="ci">
+      {!enLinea && (
+        <div className="ci-offline" role="status">
+          <i className="fa-solid fa-wifi" /> {t("Sin internet. Estás viendo la información guardada.")}
+        </div>
+      )}
       <a className="ci-saltar" href="#contenido">
         {t("Saltar al contenido")}
       </a>
@@ -129,10 +138,15 @@ export default function Carcasa({
                 <button onClick={alternarTema}>
                   <i className={oscuro ? "fa-solid fa-sun" : "fa-solid fa-moon"} /> {oscuro ? t("Modo claro") : t("Modo oscuro")}
                 </button>
-                <button onClick={alternarTema}>
-              <i className={oscuro ? "fa-solid fa-sun" : "fa-solid fa-moon"} /> {oscuro ? t("Modo claro") : t("Modo oscuro")}
-            </button>
-            <button onClick={onSalir}>
+                <button
+                  onClick={() => {
+                    setOpcionesAbiertas(false);
+                    setPrivacidadAbierta(true);
+                  }}
+                >
+                  <i className="fa-solid fa-shield-halved" /> {t("Privacidad y términos")}
+                </button>
+                <button onClick={onSalir}>
                   <i className="fa-solid fa-right-from-bracket" /> {t("Cerrar sesión")}
                 </button>
               </div>
@@ -235,6 +249,17 @@ export default function Carcasa({
             >
               <i className="fa-solid fa-braille" /> {t("Braille")}
             </button>
+            <button onClick={alternarTema}>
+              <i className={oscuro ? "fa-solid fa-sun" : "fa-solid fa-moon"} /> {oscuro ? t("Modo claro") : t("Modo oscuro")}
+            </button>
+            <button
+              onClick={() => {
+                setMenuAbierto(false);
+                setPrivacidadAbierta(true);
+              }}
+            >
+              <i className="fa-solid fa-shield-halved" /> {t("Privacidad y términos")}
+            </button>
             <button onClick={onSalir}>
               <i className="fa-solid fa-right-from-bracket" /> {t("Cerrar sesión")}
             </button>
@@ -242,6 +267,7 @@ export default function Carcasa({
         </>
       )}
 
+      {privacidadAbierta && <Privacidad onCerrar={() => setPrivacidadAbierta(false)} />}
       {brailleAbierto && <BrailleModal onCerrar={() => setBrailleAbierto(false)} />}
       {perfilAbierto && <PerfilModal perfil={perfil} onCerrar={() => setPerfilAbierto(false)} />}
     </div>
