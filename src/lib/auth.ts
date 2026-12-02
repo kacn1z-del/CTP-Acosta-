@@ -2,6 +2,7 @@ import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,
   reauthenticateWithCredential,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   updatePassword,
   signOut,
@@ -65,6 +66,28 @@ export async function iniciarSesion(usuario: string, clave: string): Promise<voi
   }
 }
 
+// Reglas para la contraseña nueva: mínimo 8, con letras y números, y distinta a la clave estándar.
+export function validarClaveNueva(nueva: string): string | null {
+  if (nueva.length < 8) return "La nueva contraseña debe tener al menos 8 caracteres.";
+  if (!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(nueva) || !/\d/.test(nueva)) return "Usa letras y números en tu contraseña.";
+  if (nueva === CLAVE_ESTANDAR) return "Elige una contraseña distinta a la que te dio el colegio.";
+  return null;
+}
+
+// Envía al correo un enlace para crear una contraseña nueva.
+export async function restablecerClave(usuario: string): Promise<void> {
+  const correo = usuario.trim().toLowerCase();
+  if (!correo.includes("@")) throw new Error("Escribe tu correo arriba y vuelve a tocar el enlace.");
+  try {
+    await sendPasswordResetEmail(auth, correo);
+  } catch (e) {
+    const codigo = codigoDeError(e);
+    if (codigo === "auth/invalid-email") throw new Error("El correo no es válido.");
+    if (codigo === "auth/too-many-requests") throw new Error("Demasiados intentos. Espera unos minutos.");
+    // user-not-found no se informa: así nadie puede averiguar quién tiene cuenta.
+  }
+}
+
 // Cambia la contraseña de la persona que tiene la sesión abierta.
 export async function cambiarClave(actual: string, nueva: string): Promise<void> {
   const user = auth.currentUser;
@@ -77,7 +100,7 @@ export async function cambiarClave(actual: string, nueva: string): Promise<void>
     if (codigo === "auth/invalid-credential" || codigo === "auth/wrong-password") {
       throw new Error("La contraseña actual no es correcta.");
     }
-    if (codigo === "auth/weak-password") throw new Error("La nueva contraseña debe tener al menos 6 caracteres.");
+    if (codigo === "auth/weak-password") throw new Error("La nueva contraseña es muy débil.");
     if (codigo === "auth/too-many-requests") throw new Error("Demasiados intentos. Espera unos minutos.");
     throw e;
   }
