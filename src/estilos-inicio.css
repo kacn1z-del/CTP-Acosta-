@@ -1774,9 +1774,9 @@ textarea.ci-input {
 .ci-vacio::before {
   content: "";
   display: block;
-  width: 110px;
-  height: 84px;
-  margin: 0 auto 8px;
+  width: 72px;
+  height: 56px;
+  margin: 0 auto 6px;
   background: url("/img/lucho.png") center / contain no-repeat;
 }
 
@@ -2454,4 +2454,10 @@ html.oscuro .ci-escudo {
   padding: 12px;
   background: #fff;
   border-radius: 28px;
+}
+
+/* Buscador: el campo no debe verse como una caja aparte dentro de su recuadro (modo oscuro) */
+html.oscuro .ci .ci-buscar input {
+  background: transparent;
+  border: 0;
 }
