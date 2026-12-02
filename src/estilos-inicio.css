@@ -2280,3 +2280,11 @@ html.oscuro .ci-masc-mensaje {
     transform: scale(0.99);
   }
 }
+
+/* Pantallas completas que usan los colores de la app (por ejemplo, crear la contraseña inicial) */
+.ci.ci-centrado {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
