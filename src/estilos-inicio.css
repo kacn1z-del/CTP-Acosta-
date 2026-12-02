@@ -2461,3 +2461,21 @@ html.oscuro .ci .ci-buscar input {
   background: transparent;
   border: 0;
 }
+
+/* Globo de Lucho: el título y la X siempre se ven; el contenido se desplaza si no cabe */
+.ci-masc-globo {
+  display: flex;
+  flex-direction: column;
+  max-height: max(220px, calc(100dvh - 350px));
+}
+.ci-masc-titulo {
+  flex: none;
+  padding-bottom: 8px;
+}
+.ci-masc-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
