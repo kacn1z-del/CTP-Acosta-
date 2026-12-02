@@ -17,22 +17,34 @@ export default function CambiarClaveInicial({ perfil, onListo, onSalir }: Props)
   const [repetir, setRepetir] = useState("");
   const [ver, setVer] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  // true cuando la contraseña ya se cambió pero falta registrarlo (por ejemplo, si se cortó internet).
+  const [pendienteRegistro, setPendienteRegistro] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    const problema = validarClaveNueva(nueva);
-    if (problema) return setError(problema);
-    if (nueva !== repetir) return setError("Las contraseñas nuevas no coinciden.");
+    if (!pendienteRegistro) {
+      const problema = validarClaveNueva(nueva);
+      if (problema) return setError(problema);
+      if (nueva !== repetir) return setError("Las contraseñas nuevas no coinciden.");
+    }
     setEnviando(true);
     try {
-      await cambiarClave(actual, nueva);
+      if (!pendienteRegistro) {
+        await cambiarClave(actual, nueva);
+        setPendienteRegistro(true);
+      }
       await updateDoc(doc(db, "usuarios", perfil.uid), { claveCambiada: true });
       onListo();
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error ? err.message : "No se pudo cambiar la contraseña.");
+      if (pendienteRegistro || (err as { code?: string })?.code?.startsWith("permission") || (err as { code?: string })?.code === "unavailable") {
+        setPendienteRegistro(true);
+        setError("Tu contraseña ya cambió, pero falta registrarlo. Toca el botón otra vez. Si no funciona, sal y entra con la contraseña nueva.");
+      } else {
+        setError(err instanceof Error ? err.message : "No se pudo cambiar la contraseña.");
+      }
     } finally {
       setEnviando(false);
     }
@@ -87,8 +99,8 @@ export default function CambiarClaveInicial({ perfil, onListo, onSalir }: Props)
             {error}
           </p>
         )}
-        <button className="ci-btn bloque" type="submit" disabled={enviando}>
-          {enviando ? "Guardando..." : "Guardar y entrar"}
+        <button className="ci-btn-principal" type="submit" disabled={enviando}>
+          {enviando ? "Guardando..." : pendienteRegistro ? "Reintentar" : "Guardar y entrar"}
         </button>
         <button className="ci-btn-sec" type="button" onClick={onSalir} style={{ marginTop: 8 }}>
           Salir
