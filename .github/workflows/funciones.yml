@@ -1,0 +1,30 @@
+name: Desplegar funciones de Firebase
+
+# Se ejecuta solo cuando cambia algo dentro de functions/ (o a mano desde la pestaña Actions).
+on:
+  push:
+    branches: [main]
+    paths: ["functions/**", "firestore.rules", "firebase.json"]
+  workflow_dispatch:
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar y compilar funciones
+        working-directory: functions
+        run: |
+          npm install
+          npm run build
+      - name: Desplegar
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROYECTO: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          echo "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$RUNNER_TEMP/cuenta.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/cuenta.json"
+          npx -y firebase-tools@13 deploy --only functions,firestore:rules --project "$PROYECTO" --non-interactive
