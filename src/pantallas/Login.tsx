@@ -74,7 +74,7 @@ export default function Login({ onEntrar, enviando, error }: Props) {
         {/* Login */}
         <section className="lg-login-section">
           <div className="lg-card">
-            <img src="/img/Layer_2.png" alt="CTP Acosta" className="lg-logo" />
+            <img src="/img/escudo.png" alt="CTP Acosta" className="lg-logo" />
             <SelectorIdioma className="en-login" />
             <h1 className="lg-title">{t("¡Hola de nuevo!")}</h1>
             <form onSubmit={enviar}>
