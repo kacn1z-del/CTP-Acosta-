@@ -1,4 +1,4 @@
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
@@ -73,3 +73,90 @@ export const notificarMensaje = onDocumentCreated({ document: "mensajes/{mensaje
 });
 
 // El correo con Resend quedó guardado en functions/src/correo.ts (desactivado). Para usarlo, ver ese archivo.
+
+/* ---------- Alerta temprana automática ---------- */
+const NOTA_MINIMA = 70;
+const AUSENCIAS_ALERTA = 3;
+const TARDIAS_ALERTA = 5;
+
+function iso(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// Crea la alerta una sola vez (el id es fijo); si ya existía, no hace nada.
+async function crearAlerta(id: string, estudianteId: string, tipo: string, texto: string) {
+  const est = await db.collection("usuarios").doc(estudianteId).get();
+  const e = est.data();
+  const correo = String(e?.encargadoCorreo ?? "").toLowerCase();
+  if (!e || !correo) return;
+  try {
+    await db.collection("alertas").doc(id).create({
+      estudianteId,
+      estudianteNombre: e.nombre ?? "",
+      encargadoCorreo: correo,
+      tipo,
+      texto: `${e.nombre}: ${texto}`,
+      fecha: new Date().toISOString(),
+      leida: false,
+    });
+  } catch {
+    // ya existía
+  }
+}
+
+async function uidsEncargado(correo: string): Promise<string[]> {
+  const enc = await db.collection("usuarios").where("rol", "==", "encargado").get();
+  return enc.docs.filter((d) => String(d.data().correo ?? "").toLowerCase() === String(correo).toLowerCase()).map((d) => d.id);
+}
+
+// Cada vez que se guarda la asistencia, se revisan los últimos 30 días del estudiante.
+export const alertaAsistencia = onDocumentWritten({ document: "asistencia/{id}", region: "us-central1" }, async (event) => {
+  const nuevo = event.data?.after?.data();
+  if (!nuevo || (nuevo.estado !== "ausente" && nuevo.estado !== "tardia")) return;
+  const desde = new Date();
+  desde.setDate(desde.getDate() - 30);
+  const snap = await db.collection("asistencia").where("estudianteId", "==", nuevo.estudianteId).get();
+  const del = snap.docs.map((d) => d.data()).filter((x) => x.fecha >= iso(desde));
+  const aus = del.filter((x) => x.estado === "ausente").length;
+  const tar = del.filter((x) => x.estado === "tardia").length;
+  const mes = iso(new Date()).slice(0, 7);
+  if (nuevo.estado === "ausente" && aus >= AUSENCIAS_ALERTA) {
+    await crearAlerta(`${nuevo.estudianteId}_aus_${mes}`, nuevo.estudianteId, "ausencias", `${aus} ausencias en los últimos 30 días.`);
+  }
+  if (nuevo.estado === "tardia" && tar >= TARDIAS_ALERTA) {
+    await crearAlerta(`${nuevo.estudianteId}_tar_${mes}`, nuevo.estudianteId, "tardias", `${tar} llegadas tardías en los últimos 30 días.`);
+  }
+});
+
+// Nota baja -> aviso al encargado.
+export const alertaNota = onDocumentWritten({ document: "notas/{id}", region: "us-central1" }, async (event) => {
+  const n = event.data?.after?.data();
+  if (!n || typeof n.valor !== "number" || n.valor >= NOTA_MINIMA) return;
+  const curso = await db.collection("cursos").doc(n.cursoId).get();
+  const nombre = curso.data()?.nombre ?? "un curso";
+  await crearAlerta(
+    `${n.estudianteId}_nota_${n.cursoId}_${n.periodo}`,
+    n.estudianteId,
+    "notas",
+    `nota ${n.valor} en ${nombre}, período ${n.periodo} (mínimo ${NOTA_MINIMA}).`
+  );
+});
+
+// Alerta nueva -> notificación al encargado.
+export const notificarAlerta = onDocumentCreated({ document: "alertas/{id}", region: "us-central1" }, async (event) => {
+  const a = event.data?.data();
+  if (!a?.encargadoCorreo) return;
+  const uids = await uidsEncargado(a.encargadoCorreo);
+  await enviarA(uids, "Alerta del colegio", a.texto ?? "");
+});
+
+// Entrada o salida del colegio -> notificación al encargado.
+export const notificarPorteria = onDocumentCreated({ document: "porteria/{id}", region: "us-central1" }, async (event) => {
+  const p = event.data?.data();
+  if (!p) return;
+  const est = await db.collection("usuarios").doc(p.estudianteId).get();
+  const correo = String(est.data()?.encargadoCorreo ?? "").toLowerCase();
+  if (!correo) return;
+  const uids = await uidsEncargado(correo);
+  await enviarA(uids, p.tipo === "entrada" ? "Entrada al colegio" : "Salida del colegio", `${p.nombre} · ${p.hora}`);
+});
