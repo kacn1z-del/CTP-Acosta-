@@ -104,7 +104,7 @@ export default function Carnet({ perfil }: { perfil: Usuario }) {
             <>
               <div className="cc-cab">
                 <div className="cc-escudo">
-                  <img src="/img/Layer_2.png" alt="Escudo del colegio" />
+                  <img src="/img/escudo.png" alt="Escudo del colegio" />
                 </div>
                 <div className="cc-linea-v" aria-hidden="true" />
                 <div className="cc-titulo">
@@ -195,7 +195,7 @@ export default function Carnet({ perfil }: { perfil: Usuario }) {
             </>
           ) : (
             <div className="cc-reverso">
-              <img className="cc-reverso-escudo" src="/img/Layer_2.png" alt="" />
+              <img className="cc-reverso-escudo" src="/img/escudo.png" alt="" />
               <h3>{t("Validación de carnet")}</h3>
               <div className="cc-qr grande">
                 <QRCodeSVG value={`CTP-ACOSTA:${perfil.uid}`} size={190} fgColor="#0b1f4a" />
