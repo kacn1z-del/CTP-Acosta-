@@ -1,7 +1,7 @@
 // Service worker de CTP Acosta: deja la app instalable y abre la última versión vista si no hay internet.
 // No guarda datos de Firebase (notas, mensajes...): eso siempre va a la red.
-const VERSION = "ctp-v1";
-const BASE = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/img/Layer_2.png", "/img/lucho.png"];
+const VERSION = "ctp-v2";
+const BASE = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/img/escudo.png", "/img/lucho.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE).catch(() => {})));
