@@ -119,3 +119,59 @@ export interface Ruta {
   enRecorrido?: boolean;
   ubicacion?: { lat: number; lng: number; fecha: string }; // fecha ISO de la última señal
 }
+
+/* ---------- Seguimiento estudiantil ---------- */
+export type EstadoJustificacion = "pendiente" | "aprobada" | "rechazada";
+
+export interface Justificacion {
+  id: string; // `${estudianteId}_${fecha}`
+  estudianteId: string;
+  estudianteNombre: string;
+  fecha: string; // YYYY-MM-DD de la ausencia
+  motivo: string;
+  detalle: string;
+  adjuntoUrl?: string;
+  adjuntoNombre?: string;
+  estado: EstadoJustificacion;
+  enviadaPor: string; // nombre de quien la envió
+  enviadaPorUid: string;
+  creadoEn: string; // ISO
+  resueltaPor?: string;
+  respuesta?: string;
+}
+
+export interface AlertaTemprana {
+  id: string;
+  estudianteId: string;
+  estudianteNombre: string;
+  encargadoCorreo: string;
+  tipo: "ausencias" | "tardias" | "notas";
+  texto: string;
+  fecha: string; // ISO
+  leida: boolean;
+}
+
+export interface RegistroPorteria {
+  id: string;
+  estudianteId: string;
+  nombre: string;
+  nivel?: number;
+  grupo?: string;
+  tipo: "entrada" | "salida";
+  fecha: string; // YYYY-MM-DD
+  hora: string; // HH:MM
+  registradoPor: string;
+}
+
+export type TipoIncidencia = "positiva" | "leve" | "grave" | "nota";
+
+export interface Incidencia {
+  id: string;
+  estudianteId: string;
+  estudianteNombre: string;
+  tipo: TipoIncidencia;
+  texto: string;
+  fecha: string; // YYYY-MM-DD
+  autorUid: string;
+  autorNombre: string;
+}
