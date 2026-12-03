@@ -26,6 +26,7 @@ import Diccionario from "../componentes/Diccionario";
 import RecursosVista from "../componentes/RecursosVista";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Seguimiento from "../componentes/Seguimiento";
 import Esqueleto from "../componentes/Esqueleto";
 
 type Vista =
@@ -36,6 +37,7 @@ type Vista =
   | "recursos"
   | "rutas"
   | "diccionario"
+  | "seguimiento"
   | "avisos"
   | "publicacion"
   | "mensajes"
@@ -57,6 +59,7 @@ const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular f
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
 const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
+const SEGUIMIENTO: ItemNav = { id: "seguimiento", etiqueta: "Seguimiento", icono: "fa-solid fa-user-shield" };
 const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
 
 type Props = {
@@ -290,14 +293,15 @@ export default function Profesor({ perfil, onSalir }: Props) {
   const misRecursos = recursos.filter((r) => r.publicadoPorUid === perfil.uid);
   const misAvisos = avisos.filter((a) => a.publicadoPor === perfil.nombre);
 
-  const pestanas = [INICIO, NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const pestanas = [INICIO, NOTAS, ASISTENCIA, EVALUACIONES, SEGUIMIENTO, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
   const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
-  const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, SEGUIMIENTO, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
 
   const accesos: Acceso[] = [
     { ...NOTAS, categoria: "academico", favoritoPorDefecto: true },
     { ...ASISTENCIA, categoria: "academico", favoritoPorDefecto: true },
     { ...EVALUACIONES, categoria: "academico", favoritoPorDefecto: true },
+    { ...SEGUIMIENTO, categoria: "academico", favoritoPorDefecto: true },
     { ...RECURSOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RUTAS, categoria: "general", favoritoPorDefecto: false },
     { ...DICC, categoria: "general", favoritoPorDefecto: false },
@@ -607,6 +611,8 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {vista === "publicacion" && avisoAbierto && (
         <DetalleAviso aviso={avisoAbierto} onVolver={() => setVista("avisos")} />
       )}
+
+      {vista === "seguimiento" && <Seguimiento perfil={perfil} />}
 
       {vista === "diccionario" && <Diccionario perfil={perfil} puedeEditar={true} />}
 
