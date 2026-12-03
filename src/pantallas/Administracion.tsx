@@ -12,8 +12,9 @@ import RutasAdmin from "../componentes/RutasAdmin";
 import { obtenerRutasUnaVez as obtenerRutas } from "../lib/rutas";
 import HorarioVista, { DIAS, ordenarLecciones } from "../componentes/HorarioVista";
 import { useIdioma } from "../lib/idiomas";
+import Seguimiento from "../componentes/Seguimiento";
 
-type Seccion = "personas" | "cursos" | "notas" | "horarios" | "rutas" | "diccionario" | "avisos" | "mensajes";
+type Seccion = "personas" | "cursos" | "notas" | "horarios" | "seguimiento" | "rutas" | "diccionario" | "avisos" | "mensajes";
 
 const PERSONAS: ItemNav = { id: "personas", etiqueta: "Personas", icono: "fa-solid fa-users" };
 const CURSOS: ItemNav = { id: "cursos", etiqueta: "Cursos", icono: "fa-solid fa-book-open" };
@@ -22,9 +23,10 @@ const HORARIOS: ItemNav = { id: "horarios", etiqueta: "Horarios", icono: "fa-reg
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
 const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
+const SEGUIMIENTO: ItemNav = { id: "seguimiento", etiqueta: "Seguimiento", icono: "fa-solid fa-user-shield" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
 
-const MENU = [PERSONAS, CURSOS, NOTAS, HORARIOS, RUTAS, DICC, AVISOS, MENSAJES];
+const MENU = [PERSONAS, CURSOS, NOTAS, HORARIOS, SEGUIMIENTO, RUTAS, DICC, AVISOS, MENSAJES];
 
 const NIVELES: Nivel[] = [7, 8, 9, 10, 11, 12];
 const PERIODOS: Periodo[] = [1, 2, 3];
@@ -584,6 +586,8 @@ export default function Administracion({ perfil, onSalir }: Props) {
       )}
 
       {seccion === "rutas" && <RutasAdmin />}
+
+      {seccion === "seguimiento" && <Seguimiento perfil={perfil} />}
 
       {seccion === "diccionario" && <Diccionario perfil={perfil} puedeEditar />}
 
