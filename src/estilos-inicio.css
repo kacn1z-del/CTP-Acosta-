@@ -2479,3 +2479,177 @@ html.oscuro .ci .ci-buscar input {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* ===== Evitar el zoom automático del iPhone y mantener el menú a su tamaño ===== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+.ci-drawer {
+  max-width: 340px;
+  box-sizing: border-box;
+}
+.ci-drawer .marca {
+  font-size: 1.5rem;
+}
+.ci-drawer button {
+  font-size: 1.05rem;
+}
+
+/* ===== Seguimiento: justificaciones, alertas, portería, bitácora ===== */
+.ci-semana {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 8px 0;
+}
+.ci-dia {
+  background: var(--tarjeta);
+  border: 1.5px solid var(--borde);
+  border-radius: 14px;
+  padding: 10px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+.ci-dia b {
+  font-size: 1.05rem;
+  color: inherit;
+}
+.ci-dia.hoy {
+  border-color: var(--azul);
+}
+.ci-dia.presente {
+  background: #e6f6ec;
+  border-color: #9ad6b0;
+  color: #1c7a43;
+}
+.ci-dia.ausente {
+  background: #fdeaea;
+  border-color: #f0aaaa;
+  color: #b42323;
+}
+.ci-dia.tardia {
+  background: #fff4dc;
+  border-color: #f0cf85;
+  color: #99650a;
+}
+.ci-dia.justificada {
+  background: #e8f0fd;
+  border-color: #a9c4f0;
+  color: #1f56b3;
+}
+.ci-fila-just {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ci-estado {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  background: #eef2f8;
+  color: #3a4b63;
+}
+.ci-estado.pendiente {
+  background: #fff4dc;
+  color: #99650a;
+}
+.ci-estado.aprobada,
+.ci-estado.inc-positiva {
+  background: #e6f6ec;
+  color: #1c7a43;
+}
+.ci-estado.rechazada,
+.ci-estado.inc-grave {
+  background: #fdeaea;
+  color: #b42323;
+}
+.ci-estado.inc-leve {
+  background: #fff4dc;
+  color: #99650a;
+}
+.ci-nota-just {
+  display: block;
+  color: var(--gris);
+  margin: 6px 0;
+}
+.ci-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.ci-alerta {
+  border-color: #f0aaaa;
+}
+.ci-alerta .ci-h2 i {
+  color: #d23b3b;
+}
+.ci-resultado {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+.ci-visor {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  margin-bottom: 10px;
+}
+.ci-visor video {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+.ci-visor-marco {
+  position: absolute;
+  inset: 18% 18%;
+  border: 3px solid #fff;
+  border-radius: 18px;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.ci-porteria-res {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.ci-porteria-res.entrada {
+  border-color: #9ad6b0;
+}
+.ci-porteria-res.salida {
+  border-color: #f0cf85;
+}
+.ci-porteria-foto {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+html.oscuro .ci-dia.presente { background: #12301f; border-color: #1f6b3d; color: #6fdc9a; }
+html.oscuro .ci-dia.ausente { background: #3a1818; border-color: #7a2c2c; color: #ff8d8d; }
+html.oscuro .ci-dia.tardia { background: #382b10; border-color: #7a5a1c; color: #f2c46b; }
+html.oscuro .ci-dia.justificada { background: #14284a; border-color: #2d4f8a; color: #8db8ff; }
+html.oscuro .ci-estado { background: #26334d; color: #c9d5ea; }
+html.oscuro .ci-estado.pendiente, html.oscuro .ci-estado.inc-leve { background: #382b10; color: #f2c46b; }
+html.oscuro .ci-estado.aprobada, html.oscuro .ci-estado.inc-positiva { background: #12301f; color: #6fdc9a; }
+html.oscuro .ci-estado.rechazada, html.oscuro .ci-estado.inc-grave { background: #3a1818; color: #ff8d8d; }
+html.oscuro .ci-alerta { border-color: #7a2c2c; }
