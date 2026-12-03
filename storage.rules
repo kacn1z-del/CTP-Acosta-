@@ -24,6 +24,15 @@ service firebase.storage {
         && request.resource.contentType.matches('image/.*');
     }
 
+    // Comprobantes de justificación de ausencias (máx. 5 MB, imagen o PDF).
+    match /justificaciones/{uid}/{archivo} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+    }
+
     // Archivos adjuntos de mensajes: cada persona sube solo a su propia carpeta (máx. 25 MB).
     match /mensajes/{uid}/{archivo} {
       allow read: if request.auth != null;

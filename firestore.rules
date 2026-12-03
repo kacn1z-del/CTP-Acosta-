@@ -56,6 +56,56 @@ service cloud.firestore {
       }
     }
 
+    function familiaDe(estId) {
+      return estId == request.auth.uid ||
+        get(/databases/$(database)/documents/usuarios/$(estId)).data.get('encargadoCorreo', '') == miCorreo();
+    }
+    function encargadoDe(estId) {
+      return get(/databases/$(database)/documents/usuarios/$(estId)).data.get('encargadoCorreo', '') == miCorreo();
+    }
+
+    // Justificaciones de ausencias: las envía el estudiante o su encargado; las resuelve el personal.
+    match /justificaciones/{id} {
+      allow read: if tienePerfil() && (esAdmin() || esProfesor() || familiaDe(resource.data.estudianteId));
+      allow create: if tienePerfil()
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.enviadaPorUid == request.auth.uid
+        && familiaDe(request.resource.data.estudianteId);
+      allow update: if esAdmin() || esProfesor() || (
+        tienePerfil()
+        && resource.data.estado == 'rechazada'
+        && request.resource.data.estado == 'pendiente'
+        && familiaDe(resource.data.estudianteId)
+      );
+      allow delete: if esAdmin();
+    }
+
+    // Alerta temprana: la crea el personal (o la función en la nube); el encargado las lee y las marca como leídas.
+    match /alertas/{id} {
+      allow read: if tienePerfil() && (esAdmin() || esProfesor() || resource.data.encargadoCorreo == miCorreo());
+      allow create: if esAdmin() || esProfesor();
+      allow update: if esAdmin() || esProfesor() || (
+        tienePerfil()
+        && resource.data.encargadoCorreo == miCorreo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida'])
+      );
+      allow delete: if esAdmin();
+    }
+
+    // Portería: el personal registra entradas y salidas; la familia ve las de su estudiante.
+    match /porteria/{id} {
+      allow read: if tienePerfil() && (esAdmin() || esProfesor() || familiaDe(resource.data.estudianteId));
+      allow create: if esAdmin() || esProfesor();
+      allow delete: if esAdmin();
+    }
+
+    // Bitácora: solo personal y encargado (el estudiante no la ve).
+    match /bitacora/{id} {
+      allow read: if tienePerfil() && (esAdmin() || esProfesor() || encargadoDe(resource.data.estudianteId));
+      allow create: if (esAdmin() || esProfesor()) && request.resource.data.autorUid == request.auth.uid;
+      allow delete: if esAdmin() || (esProfesor() && resource.data.autorUid == request.auth.uid);
+    }
+
     match /preregistros/{correo} {
       allow read: if autenticado() && (correo == miCorreo() || esAdmin());
       allow write: if esAdmin();
