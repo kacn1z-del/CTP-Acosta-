@@ -22,6 +22,7 @@ import RutasVista from "../componentes/RutasVista";
 import Diccionario from "../componentes/Diccionario";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import { AlertasEncargado, SeguimientoHijo } from "../componentes/SeguimientoFamilia";
 import Esqueleto from "../componentes/Esqueleto";
 
 type Vista = "inicio" | "hijos" | "resumen" | "calendario" | "avisos" | "publicacion" | "mensajes" | "rutas" | "diccionario";
@@ -160,6 +161,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
 
       {vista === "inicio" && !cargando && (
         <>
+          <AlertasEncargado correo={perfil.correo} />
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
           <div className="ci-h-fila">
             <h3>{t("Últimas publicaciones")}</h3>
@@ -207,7 +209,13 @@ export default function Encargado({ perfil, onSalir }: Props) {
               <h2 className="ci-h" style={{ marginTop: 22 }}>
                 {t("Asistencia")}
               </h2>
-              <AsistenciaVista registros={asistenciaPorHijo[hijo.uid] ?? []} cursos={cursos} />
+              <AsistenciaVista
+                registros={asistenciaPorHijo[hijo.uid] ?? []}
+                cursos={cursos}
+                estudiante={{ uid: hijo.uid, nombre: hijo.nombre }}
+                quien={{ uid: perfil.uid, nombre: perfil.nombre }}
+              />
+              <SeguimientoHijo estudianteId={hijo.uid} />
             </>
           )}
         </>
