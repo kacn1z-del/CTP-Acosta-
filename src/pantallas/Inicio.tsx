@@ -250,7 +250,12 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {vista === "asistencia" && !cargando && (
         <>
           <h2 className="ci-h">{t("Asistencia")}</h2>
-          <AsistenciaVista registros={asistencia} cursos={cursos} />
+          <AsistenciaVista
+            registros={asistencia}
+            cursos={cursos}
+            estudiante={{ uid: perfil.uid, nombre: perfil.nombre }}
+            quien={{ uid: perfil.uid, nombre: perfil.nombre }}
+          />
         </>
       )}
 
