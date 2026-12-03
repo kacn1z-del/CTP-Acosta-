@@ -152,7 +152,7 @@ export default function Carcasa({
               </div>
             )}
           </div>
-          <img className="ci-escudo" src="/img/Layer_2.png" alt="Escudo CTP Acosta" />
+          <img className="ci-escudo" src="/img/escudo.png" alt="Escudo CTP Acosta" />
           <TituloAnimado />
         </header>
 
@@ -223,7 +223,7 @@ export default function Carcasa({
               <b>CTP</b> Acosta
             </div>
             <div className="caja">
-              <img src="/img/Layer_2.png" alt="Escudo CTP Acosta" />
+              <img src="/img/escudo.png" alt="Escudo CTP Acosta" />
             </div>
             <hr />
             {lateral.map((i) => (
