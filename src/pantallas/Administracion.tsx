@@ -12,9 +12,13 @@ import RutasAdmin from "../componentes/RutasAdmin";
 import { obtenerRutasUnaVez as obtenerRutas } from "../lib/rutas";
 import HorarioVista, { DIAS, ordenarLecciones } from "../componentes/HorarioVista";
 import { useIdioma } from "../lib/idiomas";
+import Comedor from "../componentes/Comedor";
+import Citas from "../componentes/Citas";
+import Encuestas from "../componentes/Encuestas";
+
 import Seguimiento from "../componentes/Seguimiento";
 
-type Seccion = "personas" | "cursos" | "notas" | "horarios" | "seguimiento" | "rutas" | "diccionario" | "avisos" | "mensajes";
+type Seccion = "personas" | "cursos" | "notas" | "horarios" | "seguimiento" | "comedor" | "citas" | "encuestas" | "rutas" | "diccionario" | "avisos" | "mensajes";
 
 const PERSONAS: ItemNav = { id: "personas", etiqueta: "Personas", icono: "fa-solid fa-users" };
 const CURSOS: ItemNav = { id: "cursos", etiqueta: "Cursos", icono: "fa-solid fa-book-open" };
@@ -24,9 +28,13 @@ const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-reg
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
 const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
 const SEGUIMIENTO: ItemNav = { id: "seguimiento", etiqueta: "Seguimiento", icono: "fa-solid fa-user-shield" };
+const TAREAS: ItemNav = { id: "tareas", etiqueta: "Tareas", icono: "fa-solid fa-list-check" };
+const COMEDOR: ItemNav = { id: "comedor", etiqueta: "Comedor", icono: "fa-solid fa-utensils" };
+const CITAS: ItemNav = { id: "citas", etiqueta: "Citas", icono: "fa-regular fa-calendar-plus" };
+const ENCUESTAS: ItemNav = { id: "encuestas", etiqueta: "Encuestas", icono: "fa-solid fa-square-poll-vertical" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
 
-const MENU = [PERSONAS, CURSOS, NOTAS, HORARIOS, SEGUIMIENTO, RUTAS, DICC, AVISOS, MENSAJES];
+const MENU = [PERSONAS, CURSOS, NOTAS, HORARIOS, SEGUIMIENTO, COMEDOR, CITAS, ENCUESTAS, RUTAS, DICC, AVISOS, MENSAJES];
 
 const NIVELES: Nivel[] = [7, 8, 9, 10, 11, 12];
 const PERIODOS: Periodo[] = [1, 2, 3];
@@ -588,6 +596,10 @@ export default function Administracion({ perfil, onSalir }: Props) {
       {seccion === "rutas" && <RutasAdmin />}
 
       {seccion === "seguimiento" && <Seguimiento perfil={perfil} />}
+
+      {seccion === "comedor" && <Comedor puedeEditar />}
+      {seccion === "citas" && <Citas perfil={perfil} />}
+      {seccion === "encuestas" && <Encuestas perfil={perfil} />}
 
       {seccion === "diccionario" && <Diccionario perfil={perfil} puedeEditar />}
 
