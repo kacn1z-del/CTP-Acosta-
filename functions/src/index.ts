@@ -1,4 +1,4 @@
-import { onDocumentCreated, onDocumentWritten } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
@@ -159,4 +159,60 @@ export const notificarPorteria = onDocumentCreated({ document: "porteria/{id}", 
   if (!correo) return;
   const uids = await uidsEncargado(correo);
   await enviarA(uids, p.tipo === "entrada" ? "Entrada al colegio" : "Salida del colegio", `${p.nombre} · ${p.hora}`);
+});
+
+/* ---------- Tareas, citas y reconocimientos ---------- */
+// Tarea nueva -> estudiantes del curso y sus encargados.
+export const notificarTarea = onDocumentCreated({ document: "tareas/{id}", region: "us-central1" }, async (event) => {
+  const t = event.data?.data();
+  if (!t) return;
+  const curso = (await db.collection("cursos").doc(t.cursoId).get()).data();
+  if (!curso) return;
+  const usuarios = await db.collection("usuarios").get();
+  const uids: string[] = [];
+  const correos = new Set<string>();
+  usuarios.forEach((d) => {
+    const u = d.data();
+    if (u.rol !== "estudiante") return;
+    const coincide = curso.grupo ? u.grupo === curso.grupo : u.nivel === curso.nivel;
+    if (coincide) {
+      uids.push(d.id);
+      if (u.encargadoCorreo) correos.add(String(u.encargadoCorreo).toLowerCase());
+    }
+  });
+  usuarios.forEach((d) => {
+    const u = d.data();
+    if (u.rol === "encargado" && correos.has(String(u.correo ?? "").toLowerCase())) uids.push(d.id);
+  });
+  const [a, m, dia] = String(t.fechaEntrega).split("-");
+  await enviarA(uids, `Tarea nueva: ${t.cursoNombre}`, `${t.titulo} · entrega ${dia}/${m}/${a}`);
+});
+
+// Cita nueva -> a la persona del colegio.
+export const notificarCita = onDocumentCreated({ document: "citas/{id}", region: "us-central1" }, async (event) => {
+  const c = event.data?.data();
+  if (!c) return;
+  await enviarA([c.conUid], "Solicitud de cita", `${c.solicitanteNombre} · ${c.fecha} ${c.hora}`);
+});
+
+// Cita confirmada o rechazada -> a quien la pidió.
+export const notificarRespuestaCita = onDocumentUpdated({ document: "citas/{id}", region: "us-central1" }, async (event) => {
+  const antes = event.data?.before.data();
+  const c = event.data?.after.data();
+  if (!c || !antes || antes.estado === c.estado) return;
+  if (c.estado === "confirmada" || c.estado === "rechazada") {
+    await enviarA([c.solicitanteUid], `Cita ${c.estado === "confirmada" ? "confirmada" : "rechazada"}`, `${c.conNombre} · ${c.fecha} ${c.hora}`);
+  } else if (c.estado === "cancelada") {
+    await enviarA([c.conUid], "Cita cancelada", `${c.solicitanteNombre} · ${c.fecha} ${c.hora}`);
+  }
+});
+
+// Reconocimiento -> al estudiante y a su encargado.
+export const notificarReconocimiento = onDocumentCreated({ document: "reconocimientos/{id}", region: "us-central1" }, async (event) => {
+  const r = event.data?.data();
+  if (!r) return;
+  const est = (await db.collection("usuarios").doc(r.estudianteId).get()).data();
+  const uids = [r.estudianteId];
+  if (est?.encargadoCorreo) uids.push(...(await uidsEncargado(est.encargadoCorreo)));
+  await enviarA(uids, "¡Nuevo reconocimiento!", `${r.estudianteNombre} recibió una insignia.`);
 });
