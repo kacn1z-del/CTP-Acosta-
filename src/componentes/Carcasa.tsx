@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Usuario } from "../types";
 import Mascota from "./Mascota";
+import { cumpleLocal } from "../lib/mensajesLucho";
 import PerfilModal from "./PerfilModal";
 import SelectorIdioma from "./SelectorIdioma";
 import BrailleModal from "./BrailleModal";
@@ -193,7 +194,7 @@ export default function Carcasa({
         </main>
       </div>
 
-      <Mascota nombre={perfil.nombre} atajos={pestanas} onIr={ir} />
+      <Mascota nombre={perfil.nombre} cumple={perfil.cumple ?? cumpleLocal()} atajos={pestanas} onIr={ir} />
 
       <div className="ci-nav">
         <div className="ci-nav-in">
