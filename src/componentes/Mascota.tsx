@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { claveDia, mensajeDelDia } from "../lib/mensajesLucho";
+import { claveDia, mensajeDelDia, mensajeEspecial } from "../lib/mensajesLucho";
 import type { ItemNav } from "./Carcasa";
 
 // Nombre de la mascota del colegio. Se puede cambiar aquí.
@@ -66,14 +66,16 @@ function Perezoso() {
 
 type Props = {
   nombre: string;
+  cumple?: string;
   atajos: ItemNav[];
   onIr: (id: string) => void;
 };
 
-export default function Mascota({ nombre, atajos, onIr }: Props) {
+export default function Mascota({ nombre, cumple, atajos, onIr }: Props) {
   const [abierta, setAbierta] = useState(false);
   const hoy = claveDia();
-  const mensajeHoy = mensajeDelDia();
+  const especial = mensajeEspecial(nombre, cumple);
+  const mensajeHoy = especial ?? mensajeDelDia();
   // El mensaje de Lucho aparece solo una vez al día, hasta que la persona lo toca.
   const [burbuja, setBurbuja] = useState(() => {
     try {
