@@ -3,6 +3,7 @@ import type { Aviso, Curso, Evaluacion, Nota, Periodo, Recurso, Usuario } from "
 import { obtenerAvisos, obtenerCursos } from "../lib/datos";
 import { guardarNota } from "../lib/admin";
 import {
+  construirEventos,
   crearEvaluacion,
   crearRecurso,
   eliminarEvaluacion,
@@ -26,6 +27,9 @@ import Diccionario from "../componentes/Diccionario";
 import RecursosVista from "../componentes/RecursosVista";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Saludo, { type ChipHoy } from "../componentes/Saludo";
+import { proximaEvaluacion, textoDias } from "../lib/hoy";
+
 import Seguimiento from "../componentes/Seguimiento";
 import Esqueleto from "../componentes/Esqueleto";
 
@@ -293,6 +297,18 @@ export default function Profesor({ perfil, onSalir }: Props) {
   const misRecursos = recursos.filter((r) => r.publicadoPorUid === perfil.uid);
   const misAvisos = avisos.filter((a) => a.publicadoPor === perfil.nombre);
 
+  const proxima = proximaEvaluacion(
+    construirEventos(evaluaciones, cursos, (c) => idsMisCursos.has(c.id))
+  );
+  const chipsHoy: ChipHoy[] = [];
+  if (proxima)
+    chipsHoy.push({
+      icono: "fa-regular fa-calendar",
+      texto: `${proxima.curso}: ${proxima.nombre} ${t(textoDias(proxima.dias))}`,
+      destino: "evaluaciones",
+    });
+  if (noLeidos > 0) chipsHoy.push({ icono: "fa-regular fa-comment-dots", texto: `${noLeidos} ${t("mensajes sin leer")}`, destino: "mensajes" });
+
   const pestanas = [INICIO, NOTAS, ASISTENCIA, EVALUACIONES, SEGUIMIENTO, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
   const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
   const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, SEGUIMIENTO, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
@@ -334,6 +350,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
       {/* INICIO */}
       {vista === "inicio" && !cargando && (
         <>
+          <Saludo nombre={perfil.nombre} chips={chipsHoy} onIr={(id) => setVista(id as Vista)} />
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
 
           <div className="ci-h-fila">
