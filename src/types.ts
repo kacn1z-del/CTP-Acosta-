@@ -14,6 +14,7 @@ export interface Usuario {
   encargadoCorreo?: string;
   rutaId?: string; // solo choferes: la ruta que manejan
   fotoUrl?: string; // foto del carnet
+  cumple?: string; // cumpleaños, formato MM-DD
   claveCambiada?: boolean; // true cuando la persona ya cambió la clave que le dio el colegio
 }
 
@@ -174,4 +175,52 @@ export interface Incidencia {
   fecha: string; // YYYY-MM-DD
   autorUid: string;
   autorNombre: string;
+}
+
+/* ---------- Tareas, comedor, citas, encuestas y logros ---------- */
+export interface Tarea {
+  id: string;
+  cursoId: string;
+  cursoNombre: string;
+  titulo: string;
+  descripcion: string;
+  fechaEntrega: string; // YYYY-MM-DD
+  creadaPor: string;
+  creadaPorUid: string;
+  creadoEn: string;
+}
+
+export type EstadoCita = "pendiente" | "confirmada" | "rechazada" | "cancelada";
+
+export interface Cita {
+  id: string;
+  solicitanteUid: string;
+  solicitanteNombre: string;
+  conUid: string;
+  conNombre: string;
+  fecha: string; // YYYY-MM-DD
+  hora: string; // HH:MM
+  motivo: string;
+  estado: EstadoCita;
+  respuesta?: string;
+  creadoEn: string;
+}
+
+export interface Encuesta {
+  id: string;
+  pregunta: string;
+  opciones: string[];
+  activa: boolean;
+  creadaPor: string;
+  creadoEn: string;
+}
+
+export interface Reconocimiento {
+  id: string;
+  estudianteId: string;
+  estudianteNombre: string;
+  insignia: string;
+  texto: string;
+  otorgadoPor: string;
+  fecha: string; // YYYY-MM-DD
 }
