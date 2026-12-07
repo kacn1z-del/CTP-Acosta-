@@ -27,6 +27,10 @@ import Diccionario from "../componentes/Diccionario";
 import RecursosVista from "../componentes/RecursosVista";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Comedor from "../componentes/Comedor";
+import Citas from "../componentes/Citas";
+import Encuestas from "../componentes/Encuestas";
+import Tareas from "../componentes/Tareas";
 import Saludo, { type ChipHoy } from "../componentes/Saludo";
 import { proximaEvaluacion, textoDias } from "../lib/hoy";
 
@@ -41,6 +45,10 @@ type Vista =
   | "recursos"
   | "rutas"
   | "diccionario"
+  | "tareas"
+  | "comedor"
+  | "citas"
+  | "encuestas"
   | "seguimiento"
   | "avisos"
   | "publicacion"
@@ -64,6 +72,10 @@ const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid
 const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 const SEGUIMIENTO: ItemNav = { id: "seguimiento", etiqueta: "Seguimiento", icono: "fa-solid fa-user-shield" };
+const TAREAS: ItemNav = { id: "tareas", etiqueta: "Tareas", icono: "fa-solid fa-list-check" };
+const COMEDOR: ItemNav = { id: "comedor", etiqueta: "Comedor", icono: "fa-solid fa-utensils" };
+const CITAS: ItemNav = { id: "citas", etiqueta: "Citas", icono: "fa-regular fa-calendar-plus" };
+const ENCUESTAS: ItemNav = { id: "encuestas", etiqueta: "Encuestas", icono: "fa-solid fa-square-poll-vertical" };
 const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
 
 type Props = {
@@ -311,7 +323,7 @@ export default function Profesor({ perfil, onSalir }: Props) {
 
   const pestanas = [INICIO, NOTAS, ASISTENCIA, EVALUACIONES, SEGUIMIENTO, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
   const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS];
-  const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, SEGUIMIENTO, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
+  const lateral = [NOTAS, ASISTENCIA, EVALUACIONES, TAREAS, SEGUIMIENTO, COMEDOR, CITAS, ENCUESTAS, RECURSOS, RUTAS, DICC, AVISOS, { ...MENSAJES, contador: noLeidos }, CARNET];
 
   const accesos: Acceso[] = [
     { ...NOTAS, categoria: "academico", favoritoPorDefecto: true },
@@ -320,6 +332,10 @@ export default function Profesor({ perfil, onSalir }: Props) {
     { ...SEGUIMIENTO, categoria: "academico", favoritoPorDefecto: true },
     { ...RECURSOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RUTAS, categoria: "general", favoritoPorDefecto: false },
+    { ...TAREAS, categoria: "academico", favoritoPorDefecto: true },
+    { ...COMEDOR, categoria: "general", favoritoPorDefecto: false },
+    { ...CITAS, categoria: "general", favoritoPorDefecto: false },
+    { ...ENCUESTAS, categoria: "general", favoritoPorDefecto: false },
     { ...DICC, categoria: "general", favoritoPorDefecto: false },
     { ...AVISOS, categoria: "general", favoritoPorDefecto: true },
     { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
@@ -630,6 +646,11 @@ export default function Profesor({ perfil, onSalir }: Props) {
       )}
 
       {vista === "seguimiento" && <Seguimiento perfil={perfil} />}
+
+      {vista === "tareas" && <Tareas perfil={perfil} misCursos={misCursos} />}
+      {vista === "comedor" && <Comedor puedeEditar={false} />}
+      {vista === "citas" && <Citas perfil={perfil} />}
+      {vista === "encuestas" && <Encuestas perfil={perfil} />}
 
       {vista === "diccionario" && <Diccionario perfil={perfil} puedeEditar={true} />}
 
