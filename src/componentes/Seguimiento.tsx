@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import type { AlertaTemprana, Incidencia, Justificacion, TipoIncidencia, Usuario } from "../types";
+import type { AlertaTemprana, Incidencia, Justificacion, Reconocimiento, TipoIncidencia, Usuario } from "../types";
 import { useIdioma } from "../lib/idiomas";
 import { obtenerCursos, obtenerUsuarios } from "../lib/datos";
 import {
@@ -18,9 +18,10 @@ import {
   type Riesgo,
 } from "../lib/gestion";
 import Porteria from "./Porteria";
+import { INSIGNIAS, borrarReconocimiento, obtenerReconocimientos, otorgarReconocimiento } from "../lib/extras";
 import Esqueleto from "./Esqueleto";
 
-type Pestana = "justificaciones" | "alertas" | "bitacora" | "porteria";
+type Pestana = "justificaciones" | "alertas" | "bitacora" | "reconocer" | "porteria";
 
 function fechaCorta(iso: string): string {
   const [a, m, d] = iso.split("-");
@@ -34,6 +35,7 @@ export default function Seguimiento({ perfil }: { perfil: Usuario }) {
     { id: "justificaciones", etiqueta: "Justificaciones" },
     { id: "alertas", etiqueta: "Alerta temprana" },
     { id: "bitacora", etiqueta: "Bitácora" },
+    { id: "reconocer", etiqueta: "Reconocer" },
     { id: "porteria", etiqueta: "Portería" },
   ];
   return (
@@ -54,6 +56,7 @@ export default function Seguimiento({ perfil }: { perfil: Usuario }) {
       {pestana === "justificaciones" && <PanelJustificaciones perfil={perfil} />}
       {pestana === "alertas" && <PanelAlertas />}
       {pestana === "bitacora" && <PanelBitacora perfil={perfil} />}
+      {pestana === "reconocer" && <PanelReconocer perfil={perfil} />}
       {pestana === "porteria" && <Porteria perfil={perfil} />}
     </>
   );
@@ -359,5 +362,137 @@ export function ListaIncidencias({ lista, onBorrar }: { lista: Incidencia[]; onB
         </div>
       ))}
     </section>
+  );
+}
+
+/* ---------- Reconocimientos ---------- */
+function PanelReconocer({ perfil }: { perfil: Usuario }) {
+  const { t } = useIdioma();
+  const [estudiantes, setEstudiantes] = useState<Usuario[]>([]);
+  const [busqueda, setBusqueda] = useState("");
+  const [sel, setSel] = useState<Usuario | null>(null);
+  const [insignia, setInsignia] = useState(INSIGNIAS[0].id);
+  const [texto, setTexto] = useState("");
+  const [lista, setLista] = useState<Reconocimiento[]>([]);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    obtenerUsuarios()
+      .then((u) => setEstudiantes(u.filter((x) => x.rol === "estudiante").sort((a, b) => a.nombre.localeCompare(b.nombre))))
+      .catch((e) => console.error(e));
+  }, []);
+
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return [];
+    return estudiantes.filter((e) => e.nombre.toLowerCase().includes(q) || (e.grupo ?? "").toLowerCase().includes(q)).slice(0, 8);
+  }, [busqueda, estudiantes]);
+
+  async function elegir(e: Usuario) {
+    setSel(e);
+    setBusqueda("");
+    setMensaje(null);
+    try {
+      setLista(await obtenerReconocimientos(e.uid));
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function dar(ev: FormEvent) {
+    ev.preventDefault();
+    if (!sel) return;
+    setError(null);
+    try {
+      await otorgarReconocimiento(sel, insignia, texto, perfil.nombre);
+      setTexto("");
+      setMensaje(`Reconocimiento entregado a ${sel.nombre}.`);
+      setLista(await obtenerReconocimientos(sel.uid));
+    } catch (err) {
+      console.error(err);
+      setError("No se pudo guardar el reconocimiento.");
+    }
+  }
+
+  async function quitar(r: Reconocimiento) {
+    if (!sel) return;
+    try {
+      await borrarReconocimiento(r.id);
+      setLista(await obtenerReconocimientos(sel.uid));
+    } catch (err) {
+      console.error(err);
+      setError("Solo administración puede borrar reconocimientos.");
+    }
+  }
+
+  return (
+    <>
+      {mensaje && <p className="ci-ok" role="status">{mensaje}</p>}
+      {error && <p className="ci-error" role="alert">{error}</p>}
+      <label className="ci-buscar">
+        <i className="fa-solid fa-magnifying-glass" />
+        <input
+          type="search"
+          placeholder={t("Buscar estudiante por nombre o grupo")}
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
+      </label>
+      {filtrados.map((e) => (
+        <button key={e.uid} className="ci-card ci-resultado" onClick={() => elegir(e)}>
+          <strong>{e.nombre}</strong>
+          <small>
+            {e.nivel ? `${e.nivel}°` : ""}
+            {e.grupo ? ` · ${e.grupo}` : ""}
+          </small>
+        </button>
+      ))}
+      {sel && (
+        <>
+          <section className="ci-card">
+            <h3 className="ci-h2">{sel.nombre}</h3>
+            <form className="ci-form" onSubmit={dar}>
+              <div className="ci-insignias">
+                {INSIGNIAS.map((i) => (
+                  <button
+                    type="button"
+                    key={i.id}
+                    className={`ci-insignia${insignia === i.id ? " activa" : ""}`}
+                    onClick={() => setInsignia(i.id)}
+                  >
+                    <span className="ci-logro-ico" style={{ background: i.color }}>
+                      <i className={i.icono} />
+                    </span>
+                    {t(i.etiqueta)}
+                  </button>
+                ))}
+              </div>
+              <label className="ci-campo">
+                <span>{t("Mensaje (opcional)")}</span>
+                <input className="ci-input" value={texto} onChange={(e) => setTexto(e.target.value)} />
+              </label>
+              <button className="ci-btn bloque" type="submit">
+                {t("Entregar reconocimiento")}
+              </button>
+            </form>
+          </section>
+          {lista.length > 0 && (
+            <section className="ci-card">
+              {lista.map((r) => (
+                <div className="ci-item ci-fila-just" key={r.id}>
+                  <span>
+                    {t(INSIGNIAS.find((i) => i.id === r.insignia)?.etiqueta ?? "")} · {r.fecha.split("-").reverse().join("/")}
+                  </span>
+                  <button className="ci-icon-btn" aria-label="Borrar" onClick={() => quitar(r)}>
+                    <i className="fa-regular fa-trash-can" />
+                  </button>
+                </div>
+              ))}
+            </section>
+          )}
+        </>
+      )}
+    </>
   );
 }
