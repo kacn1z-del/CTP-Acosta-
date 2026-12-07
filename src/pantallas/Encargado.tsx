@@ -22,13 +22,19 @@ import RutasVista from "../componentes/RutasVista";
 import Diccionario from "../componentes/Diccionario";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Comedor from "../componentes/Comedor";
+import Citas from "../componentes/Citas";
+import Encuestas from "../componentes/Encuestas";
+import Tareas from "../componentes/Tareas";
+import Logros from "../componentes/Logros";
+import BotonBoletin from "../componentes/BotonBoletin";
 import Saludo, { type ChipHoy } from "../componentes/Saludo";
 import { proximaEvaluacion, textoDias } from "../lib/hoy";
 
 import { AlertasEncargado, SeguimientoHijo } from "../componentes/SeguimientoFamilia";
 import Esqueleto from "../componentes/Esqueleto";
 
-type Vista = "inicio" | "hijos" | "resumen" | "calendario" | "avisos" | "publicacion" | "mensajes" | "rutas" | "diccionario";
+type Vista = "inicio" | "hijos" | "resumen" | "calendario" | "avisos" | "publicacion" | "mensajes" | "rutas" | "diccionario" | "tareas" | "comedor" | "citas" | "encuestas";
 
 const INICIO: ItemNav = { id: "inicio", etiqueta: "Inicio", icono: "fa-solid fa-house" };
 const HIJOS: ItemNav = { id: "hijos", etiqueta: "Mis hijos", icono: "fa-solid fa-children" };
@@ -37,6 +43,10 @@ const CALENDARIO: ItemNav = { id: "calendario", etiqueta: "Calendario", icono: "
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Avisos", icono: "fa-regular fa-newspaper" };
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
 const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
+const TAREAS: ItemNav = { id: "tareas", etiqueta: "Tareas", icono: "fa-solid fa-list-check" };
+const COMEDOR: ItemNav = { id: "comedor", etiqueta: "Comedor", icono: "fa-solid fa-utensils" };
+const CITAS: ItemNav = { id: "citas", etiqueta: "Citas", icono: "fa-regular fa-calendar-plus" };
+const ENCUESTAS: ItemNav = { id: "encuestas", etiqueta: "Encuestas", icono: "fa-solid fa-square-poll-vertical" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
 
 type Props = { perfil: Usuario; onSalir: () => void };
@@ -141,13 +151,17 @@ export default function Encargado({ perfil, onSalir }: Props) {
 
   const pestanas = [INICIO, HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }];
   const inferior = [HIJOS, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS_N];
-  const lateral = [HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }];
+  const lateral = [HIJOS, RESUMEN, CALENDARIO, TAREAS, AVISOS_N, COMEDOR, CITAS, ENCUESTAS, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }];
   const accesos: Acceso[] = [
     { ...HIJOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RESUMEN, categoria: "academico", favoritoPorDefecto: true },
     { ...CALENDARIO, categoria: "academico", favoritoPorDefecto: true },
     { ...AVISOS_N, categoria: "general", favoritoPorDefecto: true },
     { ...RUTAS, categoria: "general", favoritoPorDefecto: true },
+    { ...TAREAS, categoria: "academico", favoritoPorDefecto: true },
+    { ...COMEDOR, categoria: "general", favoritoPorDefecto: false },
+    { ...CITAS, categoria: "general", favoritoPorDefecto: false },
+    { ...ENCUESTAS, categoria: "general", favoritoPorDefecto: false },
     { ...DICC, categoria: "general", favoritoPorDefecto: false },
     { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
   ];
@@ -219,7 +233,17 @@ export default function Encargado({ perfil, onSalir }: Props) {
               </div>
               {(() => {
                 const r = resumenNotas(cursosDe(hijo), notasPorHijo[hijo.uid] ?? []);
-                return <ListaNotas filas={r.filas} promedioGeneral={r.promedioGeneral} />;
+                return (
+                  <>
+                    <ListaNotas filas={r.filas} promedioGeneral={r.promedioGeneral} />
+                    <BotonBoletin
+                      estudiante={hijo}
+                      filas={r.filas}
+                      promedioGeneral={r.promedioGeneral}
+                      asistencia={asistenciaPorHijo[hijo.uid] ?? []}
+                    />
+                  </>
+                );
               })()}
               <h2 className="ci-h" style={{ marginTop: 22 }}>
                 {t("Asistencia")}
@@ -230,6 +254,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
                 estudiante={{ uid: hijo.uid, nombre: hijo.nombre }}
                 quien={{ uid: perfil.uid, nombre: perfil.nombre }}
               />
+              <Logros estudianteId={hijo.uid} titulo={false} />
               <SeguimientoHijo estudianteId={hijo.uid} />
             </>
           )}
@@ -295,6 +320,13 @@ export default function Encargado({ perfil, onSalir }: Props) {
       {vista === "publicacion" && avisoAbierto && (
         <DetalleAviso aviso={avisoAbierto} onVolver={() => setVista("avisos")} />
       )}
+
+      {vista === "tareas" && (
+        <Tareas perfil={perfil} cursosIds={new Set(hijos.flatMap((h) => cursosDe(h).map((c) => c.id)))} />
+      )}
+      {vista === "comedor" && <Comedor puedeEditar={false} />}
+      {vista === "citas" && <Citas perfil={perfil} />}
+      {vista === "encuestas" && <Encuestas perfil={perfil} />}
 
       {vista === "diccionario" && <Diccionario perfil={perfil} puedeEditar={false} />}
 
