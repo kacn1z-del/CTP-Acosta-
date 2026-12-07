@@ -3,6 +3,11 @@ import type { Rol, Usuario } from "../types";
 import { cambiarClave, validarClaveNueva } from "../lib/auth";
 import Notificaciones from "./Notificaciones";
 import { useIdioma } from "../lib/idiomas";
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "../lib/firebase";
+import { cumpleLocal, guardarCumpleLocal } from "../lib/mensajesLucho";
+
+const MESES_NOMBRE = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
 const ETIQUETA_ROL: Record<Rol, string> = {
   estudiante: "Estudiante",
@@ -25,6 +30,24 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const cumpleInicial = perfil.cumple ?? cumpleLocal() ?? "";
+  const [mesCumple, setMesCumple] = useState(cumpleInicial.split("-")[0] ?? "");
+  const [diaCumple, setDiaCumple] = useState(cumpleInicial.split("-")[1] ?? "");
+  const [cumpleMsg, setCumpleMsg] = useState<string | null>(null);
+
+  async function guardarCumple() {
+    setCumpleMsg(null);
+    if (!mesCumple || !diaCumple) return;
+    const valor = `${mesCumple}-${diaCumple}`;
+    guardarCumpleLocal(valor);
+    try {
+      await updateDoc(doc(db, "usuarios", perfil.uid), { cumple: valor });
+      setCumpleMsg("Cumpleaños guardado. Lucho te saludará ese día.");
+    } catch (e) {
+      console.error(e);
+      setCumpleMsg("Guardado en este teléfono. (Publica las reglas nuevas para guardarlo en tu perfil.)");
+    }
+  }
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -85,6 +108,32 @@ export default function PerfilModal({ perfil, onCerrar }: Props) {
         </div>
 
         <Notificaciones uid={perfil.uid} />
+
+        <h3 className="ci-h2" style={{ marginTop: 20, fontSize: "1.05rem" }}>
+          {t("Mi cumpleaños")}
+        </h3>
+        <div className="ci-fila-trad">
+          <select className="ci-input" aria-label={t("Mes")} value={mesCumple} onChange={(e) => setMesCumple(e.target.value)}>
+            <option value="">{t("Mes")}</option>
+            {MESES_NOMBRE.map((m, i) => (
+              <option key={m} value={String(i + 1).padStart(2, "0")}>
+                {t(m)}
+              </option>
+            ))}
+          </select>
+          <select className="ci-input" aria-label={t("Día")} value={diaCumple} onChange={(e) => setDiaCumple(e.target.value)}>
+            <option value="">{t("Día")}</option>
+            {Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")).map((d) => (
+              <option key={d} value={d}>
+                {Number(d)}
+              </option>
+            ))}
+          </select>
+          <button className="ci-btn-sec" onClick={guardarCumple} disabled={!mesCumple || !diaCumple}>
+            {t("Guardar")}
+          </button>
+        </div>
+        {cumpleMsg && <p className="ci-cuenta">{cumpleMsg}</p>}
 
         <h3 className="ci-h2" style={{ marginTop: 20, fontSize: "1.05rem" }}>
           {t("Cambiar contraseña")}
