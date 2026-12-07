@@ -46,7 +46,7 @@ service cloud.firestore {
       // La persona solo puede marcar que ya cambió su clave inicial y poner su foto del carnet; el resto lo cambia administración.
       allow update: if esAdmin() || (
         request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claveCambiada', 'fotoUrl'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claveCambiada', 'fotoUrl', 'cumple'])
       );
       allow delete: if esAdmin();
 
@@ -104,6 +104,61 @@ service cloud.firestore {
       allow read: if tienePerfil() && (esAdmin() || esProfesor() || encargadoDe(resource.data.estudianteId));
       allow create: if (esAdmin() || esProfesor()) && request.resource.data.autorUid == request.auth.uid;
       allow delete: if esAdmin() || (esProfesor() && resource.data.autorUid == request.auth.uid);
+    }
+
+    // Tareas: las publica el personal; las ve cualquier persona con perfil.
+    match /tareas/{id} {
+      allow read: if tienePerfil();
+      allow create: if (esAdmin() || esProfesor()) && request.resource.data.creadaPorUid == request.auth.uid;
+      allow update: if esAdmin();
+      allow delete: if esAdmin() || (esProfesor() && resource.data.creadaPorUid == request.auth.uid);
+    }
+    // Tareas que cada estudiante marcó como hechas.
+    match /tareasHechas/{uid} {
+      allow read, write: if autenticado() && request.auth.uid == uid;
+    }
+
+    // Menú del comedor: lo escribe administración.
+    match /comedor/{id} {
+      allow read: if tienePerfil();
+      allow write: if esAdmin();
+    }
+
+    // Citas: las pide cualquier persona al personal; el personal confirma o rechaza.
+    match /citas/{id} {
+      allow read: if tienePerfil() && (
+        esAdmin() ||
+        resource.data.solicitanteUid == request.auth.uid ||
+        resource.data.conUid == request.auth.uid
+      );
+      allow create: if tienePerfil()
+        && request.resource.data.solicitanteUid == request.auth.uid
+        && request.resource.data.estado == 'pendiente';
+      allow update: if tienePerfil() && (
+        esAdmin() ||
+        resource.data.conUid == request.auth.uid ||
+        (resource.data.solicitanteUid == request.auth.uid && request.resource.data.estado == 'cancelada')
+      );
+      allow delete: if esAdmin();
+    }
+
+    // Encuestas: las crea el personal; todos votan una sola vez (el voto lleva el id de la persona).
+    match /encuestas/{id} {
+      allow read: if tienePerfil();
+      allow create, update, delete: if esAdmin() || esProfesor();
+      match /votos/{uid} {
+        allow read: if tienePerfil();
+        allow create: if tienePerfil()
+          && request.auth.uid == uid
+          && get(/databases/$(database)/documents/encuestas/$(id)).data.activa == true;
+      }
+    }
+
+    // Reconocimientos e insignias: las entrega el personal; las ve el estudiante y su encargado.
+    match /reconocimientos/{id} {
+      allow read: if tienePerfil() && (esAdmin() || esProfesor() || familiaDe(resource.data.estudianteId));
+      allow create: if esAdmin() || esProfesor();
+      allow delete: if esAdmin();
     }
 
     match /preregistros/{correo} {
