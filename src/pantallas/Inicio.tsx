@@ -24,6 +24,9 @@ import AsistenciaVista from "../componentes/AsistenciaVista";
 import { useAvisosNuevos } from "../lib/novedades";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Saludo, { type ChipHoy } from "../componentes/Saludo";
+import { leccionesDeHoy, proximaEvaluacion, textoDias } from "../lib/hoy";
+
 import Esqueleto from "../componentes/Esqueleto";
 
 type Vista =
@@ -144,6 +147,19 @@ export default function Inicio({ perfil, onSalir }: Props) {
   const idsMisCursos = new Set(misCursos.map((c) => c.id));
   const misRecursos = recursos.filter((r) => idsMisCursos.has(r.cursoId));
 
+  const proxima = proximaEvaluacion(eventos);
+  const nLecc = leccionesDeHoy(lecciones);
+  const chipsHoy: ChipHoy[] = [];
+  if (nLecc > 0) chipsHoy.push({ icono: "fa-regular fa-clock", texto: `${nLecc} ${t("lecciones hoy")}`, destino: "horarios" });
+  if (proxima)
+    chipsHoy.push({
+      icono: "fa-regular fa-calendar",
+      texto: `${proxima.curso}: ${proxima.nombre} ${t(textoDias(proxima.dias))}`,
+      destino: "calendario",
+    });
+  if (nuevos > 0) chipsHoy.push({ icono: "fa-regular fa-newspaper", texto: `${nuevos} ${t("avisos nuevos")}`, destino: "avisos" });
+  if (noLeidos > 0) chipsHoy.push({ icono: "fa-regular fa-comment-dots", texto: `${noLeidos} ${t("mensajes sin leer")}`, destino: "mensajes" });
+
   const pestanas = [INICIO, NOTAS, ASISTENCIA, CALENDARIO, HORARIOS, RECURSOS, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }, CARNET];
   const inferior = [CARNET, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS_N];
   const lateral = [
@@ -196,6 +212,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
       {/* INICIO */}
       {vista === "inicio" && (
         <>
+          <Saludo nombre={perfil.nombre} chips={chipsHoy} onIr={(id) => setVista(id as Vista)} />
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
 
           <div className="ci-h-fila">
