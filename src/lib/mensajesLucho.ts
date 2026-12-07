@@ -75,3 +75,49 @@ export function claveDia(fecha: Date = new Date()): string {
   const d = String(fecha.getDate()).padStart(2, "0");
   return `${fecha.getFullYear()}-${m}-${d}`;
 }
+
+// Fechas especiales de Costa Rica (mes-día).
+const FECHAS: Record<string, string> = {
+  "01-01": "¡Feliz año nuevo! Que este año esté lleno de aprendizaje y alegrías.",
+  "03-08": "Hoy es el Día Internacional de la Mujer. ¡Gracias por todo lo que aportan!",
+  "04-11": "Hoy recordamos a Juan Santamaría: un héroe de Costa Rica. ¡Pura vida!",
+  "04-22": "¡Feliz Día de la Tierra! Cuidemos nuestro planeta, empezando por el colegio.",
+  "05-01": "Hoy es el Día del Trabajo. ¡Gracias a quienes trabajan por nuestro país!",
+  "06-05": "Hoy es el Día del Ambiente. ¡Reciclar también es aprender!",
+  "07-25": "¡Feliz Anexión del Partido de Nicoya a Costa Rica! Viva Guanacaste.",
+  "08-02": "Hoy es el Día de la Virgen de los Ángeles. ¡Feliz día de la patrona de Costa Rica!",
+  "08-15": "¡Feliz Día de la Madre! Hoy dale un abrazo a mamá.",
+  "09-15": "¡Feliz Día de la Independencia! Verdad y Luz para Costa Rica.",
+  "10-31": "¡Feliz Día de la Mascarada! Disfruta nuestras tradiciones.",
+  "12-01": "Hoy celebramos la abolición del ejército: Costa Rica eligió la paz y la educación.",
+  "12-25": "¡Feliz Navidad! Que la paz y el cariño te acompañen.",
+  "12-31": "Último día del año: mira cuánto has crecido. ¡Gracias por tu esfuerzo!",
+};
+
+function mmdd(f: Date): string {
+  return `${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
+}
+
+// Mensaje especial del día (cumpleaños o fecha especial). Si no hay, devuelve null.
+export function mensajeEspecial(nombre: string, cumple?: string, fecha: Date = new Date()): string | null {
+  const hoy = mmdd(fecha);
+  const primero = nombre.trim().split(/\s+/)[0] ?? "";
+  if (cumple && cumple === hoy) return `¡Feliz cumpleaños, ${primero}! Todo el CTP te manda un abrazo grande.`;
+  return FECHAS[hoy] ?? null;
+}
+
+// El cumpleaños también se guarda en el teléfono, por si el perfil tarda en actualizarse.
+export function cumpleLocal(): string | undefined {
+  try {
+    return localStorage.getItem("ctp:cumple") || undefined;
+  } catch {
+    return undefined;
+  }
+}
+export function guardarCumpleLocal(valor: string) {
+  try {
+    localStorage.setItem("ctp:cumple", valor);
+  } catch {
+    /* sin almacenamiento */
+  }
+}
