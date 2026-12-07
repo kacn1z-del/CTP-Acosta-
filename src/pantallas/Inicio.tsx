@@ -24,6 +24,14 @@ import AsistenciaVista from "../componentes/AsistenciaVista";
 import { useAvisosNuevos } from "../lib/novedades";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Comedor from "../componentes/Comedor";
+import Citas from "../componentes/Citas";
+import Encuestas from "../componentes/Encuestas";
+import Tareas from "../componentes/Tareas";
+import Logros from "../componentes/Logros";
+import BotonBoletin from "../componentes/BotonBoletin";
+import { diasHasta, obtenerTareas, obtenerTareasHechas } from "../lib/extras";
+import type { Tarea } from "../types";
 import Saludo, { type ChipHoy } from "../componentes/Saludo";
 import { leccionesDeHoy, proximaEvaluacion, textoDias } from "../lib/hoy";
 
@@ -40,6 +48,10 @@ type Vista =
   | "recursos"
   | "rutas"
   | "diccionario"
+  | "tareas"
+  | "comedor"
+  | "citas"
+  | "encuestas"
   | "mensajes"
   | "carnet";
 
@@ -52,6 +64,10 @@ const RECURSOS: ItemNav = { id: "recursos", etiqueta: "Recursos", icono: "fa-reg
 const RUTAS: ItemNav = { id: "rutas", etiqueta: "Rutas de bus", icono: "fa-solid fa-bus" };
 const DICC: ItemNav = { id: "diccionario", etiqueta: "Diccionario", icono: "fa-solid fa-language" };
 const MENSAJES: ItemNav = { id: "mensajes", etiqueta: "Mensajes", icono: "fa-regular fa-comment-dots" };
+const TAREAS: ItemNav = { id: "tareas", etiqueta: "Tareas", icono: "fa-solid fa-list-check" };
+const COMEDOR: ItemNav = { id: "comedor", etiqueta: "Comedor", icono: "fa-solid fa-utensils" };
+const CITAS: ItemNav = { id: "citas", etiqueta: "Citas", icono: "fa-regular fa-calendar-plus" };
+const ENCUESTAS: ItemNav = { id: "encuestas", etiqueta: "Encuestas", icono: "fa-solid fa-square-poll-vertical" };
 const CARNET: ItemNav = { id: "carnet", etiqueta: "Carnet", icono: "fa-regular fa-id-card" };
 const AVISOS: ItemNav = { id: "avisos", etiqueta: "Publicaciones", icono: "fa-regular fa-newspaper" };
 
@@ -147,6 +163,16 @@ export default function Inicio({ perfil, onSalir }: Props) {
   const idsMisCursos = new Set(misCursos.map((c) => c.id));
   const misRecursos = recursos.filter((r) => idsMisCursos.has(r.cursoId));
 
+  const [tareasTodas, setTareasTodas] = useState<Tarea[]>([]);
+  const [tareasHechas, setTareasHechas] = useState<string[]>([]);
+  useEffect(() => {
+    obtenerTareas().then(setTareasTodas).catch((e) => console.error(e));
+    obtenerTareasHechas(perfil.uid).then(setTareasHechas).catch((e) => console.error(e));
+  }, [perfil.uid, vista]);
+  const tareasPendientes = tareasTodas.filter(
+    (x) => idsMisCursos.has(x.cursoId) && !tareasHechas.includes(x.id) && diasHasta(x.fechaEntrega) >= 0 && diasHasta(x.fechaEntrega) <= 3
+  );
+
   const proxima = proximaEvaluacion(eventos);
   const nLecc = leccionesDeHoy(lecciones);
   const chipsHoy: ChipHoy[] = [];
@@ -157,6 +183,8 @@ export default function Inicio({ perfil, onSalir }: Props) {
       texto: `${proxima.curso}: ${proxima.nombre} ${t(textoDias(proxima.dias))}`,
       destino: "calendario",
     });
+  if (tareasPendientes.length > 0)
+    chipsHoy.push({ icono: "fa-solid fa-list-check", texto: `${tareasPendientes.length} ${t("tareas por entregar")}`, destino: "tareas" });
   if (nuevos > 0) chipsHoy.push({ icono: "fa-regular fa-newspaper", texto: `${nuevos} ${t("avisos nuevos")}`, destino: "avisos" });
   if (noLeidos > 0) chipsHoy.push({ icono: "fa-regular fa-comment-dots", texto: `${noLeidos} ${t("mensajes sin leer")}`, destino: "mensajes" });
 
@@ -168,6 +196,10 @@ export default function Inicio({ perfil, onSalir }: Props) {
     CALENDARIO,
     RECURSOS,
     RUTAS,
+    TAREAS,
+    COMEDOR,
+    CITAS,
+    ENCUESTAS,
     DICC,
     { ...MENSAJES, contador: noLeidos },
     HORARIOS,
@@ -183,6 +215,10 @@ export default function Inicio({ perfil, onSalir }: Props) {
     { ...HORARIOS, categoria: "academico", favoritoPorDefecto: true },
     { ...RECURSOS, categoria: "academico", favoritoPorDefecto: false },
     { ...RUTAS, categoria: "general", favoritoPorDefecto: true },
+    { ...TAREAS, categoria: "academico", favoritoPorDefecto: true },
+    { ...COMEDOR, categoria: "general", favoritoPorDefecto: false },
+    { ...CITAS, categoria: "general", favoritoPorDefecto: false },
+    { ...ENCUESTAS, categoria: "general", favoritoPorDefecto: false },
     { ...DICC, categoria: "general", favoritoPorDefecto: false },
     { ...MENSAJES, contador: noLeidos, categoria: "general", favoritoPorDefecto: true },
     { ...CARNET, categoria: "general", favoritoPorDefecto: false },
@@ -214,6 +250,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
         <>
           <Saludo nombre={perfil.nombre} chips={chipsHoy} onIr={(id) => setVista(id as Vista)} />
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
+          <Logros estudianteId={perfil.uid} />
 
           <div className="ci-h-fila">
             <h3>{t("Publicaciones")}</h3>
@@ -252,6 +289,7 @@ export default function Inicio({ perfil, onSalir }: Props) {
         <>
           <h2 className="ci-h">{t("Mis notas")}</h2>
           <ListaNotas filas={filas} promedioGeneral={promedioGeneral} />
+          <BotonBoletin estudiante={perfil} filas={filas} promedioGeneral={promedioGeneral} asistencia={asistencia} />
         </>
       )}
 
@@ -300,6 +338,11 @@ export default function Inicio({ perfil, onSalir }: Props) {
           <RecursosVista recursos={misRecursos} cursos={cursos} />
         </>
       )}
+
+      {vista === "tareas" && <Tareas perfil={perfil} cursosIds={idsMisCursos} />}
+      {vista === "comedor" && <Comedor puedeEditar={false} />}
+      {vista === "citas" && <Citas perfil={perfil} />}
+      {vista === "encuestas" && <Encuestas perfil={perfil} />}
 
       {vista === "diccionario" && <Diccionario perfil={perfil} puedeEditar={false} />}
 
