@@ -2773,3 +2773,221 @@ html.oscuro .ci-alerta { border-color: #7a2c2c; }
     animation: ci-flota 3.2s ease-in-out infinite;
   }
 }
+
+/* ===== Tareas, comedor, encuestas, logros ===== */
+.ci-tarea {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ci-tarea-txt {
+  flex: 1;
+  min-width: 0;
+}
+.ci-tarea-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.ci-check {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  accent-color: var(--azul);
+  flex: none;
+}
+.ci-comida.hoy {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(10, 102, 212, 0.15);
+}
+.ci-comida textarea {
+  margin-top: 6px;
+}
+.ci-chips-scroll {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.ci-chips-scroll .ci-chip {
+  white-space: nowrap;
+  padding: 10px 16px;
+  flex: none;
+}
+.ci-opcion {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 14px;
+  margin-top: 8px;
+}
+.ci-opciones-voto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ci-barra-res {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid var(--borde);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.ci-barra-res > span,
+.ci-barra-res > b {
+  position: relative;
+  z-index: 1;
+}
+.ci-barra-relleno {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(10, 102, 212, 0.16);
+  transition: width 0.5s ease;
+}
+.ci-barra-res.mia {
+  border-color: var(--azul);
+}
+.ci-logros {
+  display: grid;
+  gap: 10px;
+}
+.ci-logro {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--tarjeta);
+  border: 1.5px solid var(--borde);
+  border-radius: 16px;
+  padding: 12px;
+}
+.ci-logro-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex: none;
+}
+.ci-insignias {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ci-insignia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border: 1.5px solid var(--borde);
+  background: var(--tarjeta);
+  color: inherit;
+  border-radius: 14px;
+  padding: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.ci-insignia.activa {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(10, 102, 212, 0.18);
+}
+
+/* ===== Consistencia de íconos, tipografía y contraste ===== */
+.ci i[class*="fa-"] {
+  line-height: 1;
+}
+.ci .ci-btn i,
+.ci .ci-btn-sec i,
+.ci .ci-hoy-chip i,
+.ci .ci-chip i {
+  margin-right: 2px;
+}
+.ci-h {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.ci-h2 {
+  font-size: 1.15rem;
+}
+.ci-card p {
+  line-height: 1.5;
+}
+.ci-card small,
+.ci-item small,
+.ci-cuenta {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.ci a {
+  color: var(--azul);
+}
+.ci textarea.ci-input {
+  resize: vertical;
+  font-family: inherit;
+}
+.ci select.ci-input {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+.ci input[type="file"].ci-input {
+  padding: 10px;
+}
+.ci input[type="date"].ci-input {
+  min-height: 48px;
+}
+html.oscuro .ci .ci-input,
+html.oscuro .ci select,
+html.oscuro .ci textarea,
+html.oscuro .ci input[type="date"],
+html.oscuro .ci input[type="file"] {
+  background-color: #111a2b;
+  color: #e8eefb;
+  border-color: #2a3650;
+  color-scheme: dark;
+}
+html.oscuro .ci ::placeholder {
+  color: #7f8fab;
+  opacity: 1;
+}
+html.oscuro .ci small,
+html.oscuro .ci-cuenta,
+html.oscuro .ci-vacio {
+  color: #a9b6cf;
+}
+html.oscuro .ci a {
+  color: #8db8ff;
+}
+html.oscuro .ci-chip {
+  color: #d5def0;
+}
+html.oscuro .ci-chip.activa {
+  color: #fff;
+}
+html.oscuro .ci-barra-relleno {
+  background: rgba(90, 169, 255, 0.25);
+}
+html.oscuro .ci-hoy-chip i {
+  color: #8db8ff;
+}
+.ci-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.ci button,
+.ci a.ci-btn {
+  -webkit-tap-highlight-color: transparent;
+}
