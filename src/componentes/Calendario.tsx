@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Evento } from "../lib/campus";
 import { parsearFechaISO } from "../lib/evaluaciones";
 import { useIdioma } from "../lib/idiomas";
@@ -27,8 +28,11 @@ function tarjeta(x: Evento) {
   );
 }
 
-export default function ListaEventos({ eventos }: { eventos: Evento[] }) {
+export default function ListaEventos({ eventos: todos }: { eventos: Evento[] }) {
   const { t } = useIdioma();
+  const [materia, setMateria] = useState("");
+  const materias = [...new Set(todos.map((x) => x.curso.nombre))].sort((a, b) => a.localeCompare(b, "es"));
+  const eventos = materia ? todos.filter((x) => x.curso.nombre === materia) : todos;
   const ordenados = eventos
     .slice()
     .sort((a, b) => (a.ev.fechaAplicacion < b.ev.fechaAplicacion ? -1 : 1));
@@ -37,6 +41,18 @@ export default function ListaEventos({ eventos }: { eventos: Evento[] }) {
 
   return (
     <>
+      {materias.length > 1 && (
+        <div className="ci-chips ci-chips-scroll" role="group" aria-label={t("Materia")}>
+          <button className={`ci-chip${materia === "" ? " activa" : ""}`} onClick={() => setMateria("")}>
+            {t("Todas")}
+          </button>
+          {materias.map((m) => (
+            <button key={m} className={`ci-chip${materia === m ? " activa" : ""}`} onClick={() => setMateria(m)}>
+              {m}
+            </button>
+          ))}
+        </div>
+      )}
       {eventos.length === 0 && <p className="ci-vacio">{t("No hay evaluaciones programadas.")}</p>}
       {proximos.length > 0 && (
         <>
