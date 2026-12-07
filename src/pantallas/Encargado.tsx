@@ -22,6 +22,9 @@ import RutasVista from "../componentes/RutasVista";
 import Diccionario from "../componentes/Diccionario";
 import { DetalleAviso, TarjetaAviso } from "../componentes/Publicaciones";
 import { useIdioma } from "../lib/idiomas";
+import Saludo, { type ChipHoy } from "../componentes/Saludo";
+import { proximaEvaluacion, textoDias } from "../lib/hoy";
+
 import { AlertasEncargado, SeguimientoHijo } from "../componentes/SeguimientoFamilia";
 import Esqueleto from "../componentes/Esqueleto";
 
@@ -125,6 +128,17 @@ export default function Encargado({ perfil, onSalir }: Props) {
   }, [vista]);
   const AVISOS_N = { ...AVISOS, contador: nuevos };
 
+  const proxima = proximaEvaluacion(eventos);
+  const chipsHoy: ChipHoy[] = [];
+  if (proxima)
+    chipsHoy.push({
+      icono: "fa-regular fa-calendar",
+      texto: `${proxima.curso}: ${proxima.nombre} ${t(textoDias(proxima.dias))}`,
+      destino: "calendario",
+    });
+  if (nuevos > 0) chipsHoy.push({ icono: "fa-regular fa-newspaper", texto: `${nuevos} ${t("avisos nuevos")}`, destino: "avisos" });
+  if (noLeidos > 0) chipsHoy.push({ icono: "fa-regular fa-comment-dots", texto: `${noLeidos} ${t("mensajes sin leer")}`, destino: "mensajes" });
+
   const pestanas = [INICIO, HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }];
   const inferior = [HIJOS, { ...MENSAJES, contador: noLeidos }, INICIO, AVISOS_N];
   const lateral = [HIJOS, RESUMEN, CALENDARIO, AVISOS_N, RUTAS, DICC, { ...MENSAJES, contador: noLeidos }];
@@ -161,6 +175,7 @@ export default function Encargado({ perfil, onSalir }: Props) {
 
       {vista === "inicio" && !cargando && (
         <>
+          <Saludo nombre={perfil.nombre} chips={chipsHoy} onIr={(id) => setVista(id as Vista)} />
           <AlertasEncargado correo={perfil.correo} />
           <Accesos uid={perfil.uid} accesos={accesos} onIr={(id) => setVista(id as Vista)} />
           <div className="ci-h-fila">
